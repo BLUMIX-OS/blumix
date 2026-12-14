@@ -13,6 +13,8 @@ align 4
 global _start:function (_start.end - _start)
 _start:
     mov esp, stack_top
+    cli 
+    cld
     extern kmain
     call kmain
 

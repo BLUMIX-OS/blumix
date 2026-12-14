@@ -26,3 +26,17 @@ void kprint(const char *str, enum VGA_colors color)
         }
     }
 }
+void vga_clear(void)
+{
+    volatile uint16_t *memoryVga = (volatile uint16_t *)VGA_MEMORY;
+
+    uint16_t blank = ((uint16_t)DARK << 8) | ' ';
+
+    for (int i = 0; i < VGA_WIDTH * VGA_HEIGHT; i++)
+    {
+        memoryVga[i] = blank;
+    }
+
+    cursor_x = 0;
+    cursor_y = 0;
+}
