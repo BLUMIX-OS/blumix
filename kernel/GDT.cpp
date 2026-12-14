@@ -4,14 +4,27 @@
 
 GlobalDescritorTable::GlobalDescritorTable() : 
 nullDescritor(0, 0, 0, 0),
-codeSegment(0x00400000, 0x003FFFFF, 0x9A, 0xC),
-dataSegment(0x00800000, 0x003FFFFF, 0x92, 0XC){
+codeSegment(0x00000000, 0x000FFFFF, 0x9A, 0xC),
+dataSegment(0x00000000, 0x000FFFFF, 0x92, 0xC){
+
     GDTPointer gdtr;
 
     gdtr.limit = sizeof(SegmentDescritor) * 3 - 1;
     gdtr.base = (uint32_t)&nullDescritor;
 
     asm volatile("lgdt %0" : : "m"(gdtr) : "memory");
+    asm volatile(
+        "ljmp $0x08, $1f\n\t" 
+        "1:\n\t"
+        "mov $0x10, %%ax\n\t"  
+        "mov %%ax, %%ds\n\t"
+        "mov %%ax, %%es\n\t"
+        "mov %%ax, %%fs\n\t"
+        "mov %%ax, %%gs\n\t"
+        "mov %%ax, %%ss\n\t"
+        : : : "ax", "memory"
+    );
+
 
     GDTPointer check;
     asm volatile("sgdt %0" : "=m"(check));
@@ -44,5 +57,5 @@ GlobalDescritorTable::~GlobalDescritorTable(){
 
 }
 void gdt_init(void){
-    GlobalDescritorTable GlobalDescritorTable;
+    static GlobalDescritorTable GlobalDescritorTable;
 }

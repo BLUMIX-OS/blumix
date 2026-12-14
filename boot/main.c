@@ -7,3 +7,8 @@ void kmain(){
     gdt_init(); 
     while (1){}
 }
+int atexit(void (*func)(void)) {
+    (void)func;
+    return 0;
+}
+
