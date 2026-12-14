@@ -4,7 +4,7 @@ FLAGS    equ MBALIGN | MEMINFO
 MAGIC    equ 0x1BADB002 ; GRUB magic number, used to identify a kernel.
 CHECKSUM equ -(MAGIC + FLAGS)
 
-section .text
+section .multiboot
 align 4
     dd MAGIC
     dd FLAGS
@@ -12,9 +12,9 @@ align 4
 
 global _start:function (_start.end - _start)
 _start:
-    mov esp, stack_top
     cli 
     cld
+    mov esp, stack_top
     extern kmain
     call kmain
 
