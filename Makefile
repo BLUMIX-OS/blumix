@@ -4,7 +4,7 @@ ASM = nasm
 LD  = mold
 
 CFLAGS   = -m32 -ffreestanding -fno-stack-protector -fno-pie -O2 -Wall -Wextra -I ./include
-CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti -fno-use-cxa-atexit -fno-threadsafe-statics
+CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti -fno-use-cxa-atexit -fno-threadsafe-statics -I ./include
 ASMFLAGS = -f elf32
 LDFLAGS  = -m elf_i386 -static --image-base=0x100000 -e _start
 
@@ -52,6 +52,6 @@ clean:
 
 
 run: $(ISO)
-	qemu-system-i386 -cdrom $(ISO)
+	qemu-system-i386 -cdrom $(ISO) 
 
 .PHONY: all clean run

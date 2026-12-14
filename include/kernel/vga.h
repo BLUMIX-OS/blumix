@@ -26,7 +26,16 @@ enum VGA_colors
     YELLOW = 0x0E,
     WHITE = 0x0F
 };
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 void kprint(const char *str, enum VGA_colors color);
 void vga_clear(void);
+void kprintHex(uint32_t value, enum VGA_colors color);
+
+#ifdef __cplusplus
+}
+#endif
+
 #endif

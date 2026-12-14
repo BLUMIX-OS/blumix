@@ -40,3 +40,17 @@ void vga_clear(void)
     cursor_x = 0;
     cursor_y = 0;
 }
+void kprintHex(uint32_t value, enum VGA_colors color)
+{
+    static const char hex[] = "0123456789ABCDEF";
+    char buffer[11];
+
+    buffer[0] = '0';
+    buffer[1] = 'x';
+    buffer[10] = '\0';
+
+    for (int i = 0; i < 8; i++)
+        buffer[i + 2] = hex[(value >> ((7 - i) * 4)) & 0xF];
+
+    kprint(buffer, color);
+}
