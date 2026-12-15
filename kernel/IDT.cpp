@@ -53,18 +53,7 @@ void IDT::load() {
 
 extern "C" void isr_handler(Registers *regs)
 {
-    if (regs->int_no == 0)
-    {
-        kprint("para Divisão por Zero", GREEN);
-    }
-    else if (regs->int_no == 14)
-    {
-        kprint("para para Page Fault", GREEN);
-    }
-    else
-    {
-        kprint("para genérico mostrandoo", GREEN);
-    }
+    kprint("todo: not implemented\n", GREEN);
 }
 
 extern "C" void idt_init(){
