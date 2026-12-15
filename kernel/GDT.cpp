@@ -56,6 +56,22 @@ GlobalDescritorTable::SegmentDescritor::SegmentDescritor(uint32_t base, uint32_t
 GlobalDescritorTable::~GlobalDescritorTable(){
 
 }
+
+uint16_t GlobalDescritorTable::getCodeSegment(){
+    return (uint16_t)0x08;
+}
+
+uint16_t GlobalDescritorTable::getDataSegment(){
+    return (uint16_t) 0x10;
+}
+
+GlobalDescritorTable& get_gdt() {
+    static GlobalDescritorTable gdt; 
+    return gdt;
+}
+
+
+// C functions
 void gdt_init(void){
     static GlobalDescritorTable GlobalDescritorTable;
 }

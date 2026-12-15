@@ -8,6 +8,7 @@ struct GDTPointer {
     uint32_t base;
 } __attribute__((packed));
 
+
 class GlobalDescritorTable
 {
 public:
@@ -33,7 +34,9 @@ public:
     SegmentDescritor nullDescritor;
     SegmentDescritor codeSegment;
     SegmentDescritor dataSegment;
-
+    uint16_t getCodeSegment();
+    uint16_t getDataSegment();
 };
+GlobalDescritorTable& get_gdt(); 
 
 #endif
