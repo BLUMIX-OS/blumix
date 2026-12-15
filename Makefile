@@ -3,14 +3,21 @@ CXX = g++
 ASM = nasm
 LD  = mold
 
-CFLAGS = -m32 -ffreestanding -fno-stack-protector -fno-pic -fno-pie -mgeneral-regs-only -O2 -Wall -Wextra -I ./include
-CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti -fno-use-cxa-atexit -fno-threadsafe-statics
+WARNFLAGS = -Wall -Wextra -Wshadow -Wundef -Wcast-align -Wpointer-arith \
+            -Wwrite-strings -Wredundant-decls -Wmissing-declarations
+
+CFLAGS   = -m32 -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
+           -mgeneral-regs-only -O2 $(WARNFLAGS) -I ./include
+CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti -fno-use-cxa-atexit \
+           -fno-threadsafe-statics -Wnull-dereference
 ASMFLAGS = -f elf32
 LDFLAGS  = -m elf_i386 -static --omagic --image-base=0x100000 -e _start
 
 ASMFILES := $(shell find . -path ./build -prune -o -name '*.s' -print | sed 's|^\./||')
 CFILES   := $(shell find . -path ./build -prune -o -name '*.c' -print | sed 's|^\./||')
 CPPFILES := $(shell find . -path ./build -prune -o -name '*.cpp' -print | sed 's|^\./||')
+
+HEADERS := $(shell find include -name '*.h' -o -name '*.hpp')
 
 BUILD_DIR = build
 ISO_DIR   = $(BUILD_DIR)/isofiles
@@ -54,5 +61,11 @@ run: $(ISO)
 	qemu-system-i386 -cdrom $(ISO) -d int,cpu_reset -no-reboot -no-shutdown 
 
 .PHONY: all clean run
-clean:
-	rm -rf ./build
+format:
+	clang-format -i $(CFILES) $(CPPFILES) $(HEADERS)
+lint:
+	cppcheck --enable=warning,style,performance,portability \
+		--platform=unix32 --std=c++17 --suppress=missingIncludeSystem \
+		-I ./include $(CFILES) $(CPPFILES)
+	clang-tidy $(CFILES) $(CPPFILES) -- \
+		-m32 -ffreestanding -fno-exceptions -fno-rtti -I ./include

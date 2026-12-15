@@ -7,8 +7,7 @@
 #define VGA_WIDTH 80
 #define VGA_HEIGHT 25
 
-enum VGA_colors
-{
+enum VGA_colors {
     DARK = 0x00,
     BLUE = 0x01,
     GREEN = 0x02,
@@ -30,7 +29,7 @@ enum VGA_colors
 extern "C" {
 #endif
 
-void kprint(const char *str, enum VGA_colors color);
+void kprint(const char* str, enum VGA_colors color);
 void vga_clear(void);
 void kprintHex(uint32_t value, enum VGA_colors color);
 

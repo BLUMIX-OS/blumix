@@ -8,35 +8,31 @@ struct GDTPointer {
     uint32_t base;
 } __attribute__((packed));
 
-
-class GlobalDescritorTable
-{
-public:
-    class SegmentDescritor
-    {
-    private:
+class GlobalDescritorTable {
+  public:
+    class SegmentDescritor {
+      private:
         uint16_t limit_low;  // Bits 0-15 of limit
         uint16_t base_low;   // Bits 0-15 of base
         uint8_t base_middle; // Bits 16-23 of base
         uint8_t access_byte; // Access Byte
         uint8_t limit_flags; // 4 bits of limit + 4 bits of flags
         uint8_t base_high;   // Bits 24-31 of base
-    public:
-        SegmentDescritor(uint32_t base, uint32_t limit,
-                         uint8_t access, uint8_t flags);
+      public:
+        SegmentDescritor(uint32_t base, uint32_t limit, uint8_t access, uint8_t flags);
         uint32_t getBase();
         uint32_t getLimit();
     } __attribute__((packed));
 
-public:
+  public:
     GlobalDescritorTable();
     ~GlobalDescritorTable();
     SegmentDescritor nullDescritor;
     SegmentDescritor codeSegment;
     SegmentDescritor dataSegment;
-    uint16_t getCodeSegment();
-    uint16_t getDataSegment();
+    static uint16_t getCodeSegment();
+    static uint16_t getDataSegment();
 };
-GlobalDescritorTable& get_gdt(); 
+GlobalDescritorTable& get_gdt();
 
 #endif

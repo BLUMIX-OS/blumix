@@ -7,7 +7,6 @@
 extern "C" {
 #endif
 
-
 void gdt_init(void);
 
 #ifdef __cplusplus
