@@ -66,12 +66,10 @@ uint16_t GlobalDescritorTable::getDataSegment(){
 }
 
 GlobalDescritorTable& get_gdt() {
-    static GlobalDescritorTable gdt; 
+    static GlobalDescritorTable gdt;
     return gdt;
 }
 
-
-// C functions
-void gdt_init(void){
-    static GlobalDescritorTable GlobalDescritorTable;
+void gdt_init(void) {
+    (void)get_gdt();
 }
