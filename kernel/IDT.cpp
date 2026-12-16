@@ -2,6 +2,8 @@
 #include "kernel/vga.h"
 #include "kernel/idt.h"
 
+#include <stdint.h>
+
 static IDT kernel_idt;
 
 IDT::Descriptor::Descriptor() {

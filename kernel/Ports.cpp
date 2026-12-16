@@ -1,4 +1,7 @@
 #include "kernel/Ports.hpp"
+
+#include <stdint.h>
+
 Port::Port(uint16_t port) {
     this->port = port;
 }

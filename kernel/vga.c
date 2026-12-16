@@ -1,5 +1,8 @@
 
 #include "kernel/vga.h"
+
+#include <stdint.h>
+
 static int cursor_x = 0;
 static int cursor_y = 0;
 void kprint(const char* str, enum VGA_colors color) {
