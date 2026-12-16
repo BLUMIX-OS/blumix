@@ -42,7 +42,7 @@ void kprintHex(uint32_t value, enum VGA_colors color) {
     buffer[1] = 'x';
     buffer[10] = '\0';
 
-    for (int i = 0; i < 8; i++){
+    for (int i = 0; i < 8; i++) {
         buffer[i + 2] = hex[(value >> ((7 - i) * 4)) & 0xF];
     }
     kprint(buffer, color);

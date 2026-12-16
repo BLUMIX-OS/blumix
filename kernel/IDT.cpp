@@ -47,5 +47,5 @@ extern "C" void isr_handler(const Registers* regs) {
 
 extern "C" void idt_init() {
     kernel_idt.load();
-    kprint("IDT carregada com sucesso!\n", GREEN);
+    kprint("IDT successfully loaded!\n", GREEN);
 }
