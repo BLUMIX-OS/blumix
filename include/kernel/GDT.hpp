@@ -3,6 +3,8 @@
 
 #include <stdint.h>
 
+extern "C" void load_segments();
+
 struct GDTPointer {
     uint16_t limit;
     uint32_t base;

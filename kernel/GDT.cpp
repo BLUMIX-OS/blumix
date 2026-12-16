@@ -12,17 +12,7 @@ GlobalDescritorTable::GlobalDescritorTable()
     gdtr.base = (uint32_t)&nullDescritor;
 
     asm volatile("lgdt %0" : : "m"(gdtr) : "memory");
-    asm volatile("ljmp $0x08, $1f\n\t"
-                 "1:\n\t"
-                 "mov $0x10, %%ax\n\t"
-                 "mov %%ax, %%ds\n\t"
-                 "mov %%ax, %%es\n\t"
-                 "mov %%ax, %%fs\n\t"
-                 "mov %%ax, %%gs\n\t"
-                 "mov %%ax, %%ss\n\t"
-                 :
-                 :
-                 : "ax", "memory");
+    load_segments();
 
     GDTPointer check;
     asm volatile("sgdt %0" : "=m"(check));
