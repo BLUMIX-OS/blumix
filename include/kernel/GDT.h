@@ -1,13 +1,12 @@
 #ifndef GDT_H
 #define GDT_H
 
-
-
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-void gdt_init(void);
+	void gdt_init(void);
 
 #ifdef __cplusplus
 }
