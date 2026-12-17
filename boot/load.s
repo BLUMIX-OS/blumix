@@ -15,6 +15,9 @@ _start:
     cli 
     cld
     mov esp, stack_top
+
+    mov dword [0xB8000], 0x0F4B0F42
+
     extern kmain
     call kmain
 
