@@ -50,6 +50,10 @@ void PMM::free_frame(uintptr_t address)
 		return;
 	}
 
+	if (address % PAGE_SIZE != 0){
+    	return;
+	}
+
 	if (stack.isFull())
 	{
 		kprint("Memory full\n", RED);
@@ -81,7 +85,7 @@ extern "C" void init_PMM(const multiboot_info_t *mbi)
 		{
 			break;
 		}
-		uint64_t region_start = entry->addr;
+		uint32_t region_start = entry->addr;
 
 		if (entry->len > UINT64_MAX - region_start)
 		{
@@ -91,18 +95,18 @@ extern "C" void init_PMM(const multiboot_info_t *mbi)
 		if (entry->type == 1)
 		{
 
-			uint64_t aligned_start =
-				(entry->addr + PAGE_SIZE - 1) & ~(uint64_t)(PAGE_SIZE - 1);
+			uint32_t aligned_start =
+				(entry->addr + PAGE_SIZE - 1) & ~(uint32_t)(PAGE_SIZE - 1);
 
-			uint64_t aligned_end =
-				(region_start + entry->len) & ~(uint64_t)(PAGE_SIZE - 1);
+			uint32_t aligned_end =
+				(region_start + entry->len) & ~(uint32_t)(PAGE_SIZE - 1);
 
-			for (uint64_t frame = aligned_start; frame < aligned_end;
+			for (uint32_t frame = aligned_start; frame < aligned_end;
 			     frame += PAGE_SIZE)
 			{
 				pmm.free_frame(static_cast<uintptr_t>(frame));
 			}
-			break;
+			
 		}
 
 		current += entry->size + sizeof(entry->size);
