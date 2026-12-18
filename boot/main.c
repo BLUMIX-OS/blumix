@@ -2,6 +2,7 @@
 #include "kernel/vga.h"
 #include "kernel/GDT.h"
 #include "kernel/idt.h"
+#include "utils/debug/debug.h"
 
 void kmain(uint32_t magic, multiboot_info_t *mbi)
 {
@@ -15,6 +16,7 @@ void kmain(uint32_t magic, multiboot_info_t *mbi)
 	kprint("Site: https://docs.blumix.dpdns.org/ \n", WHITE);
 	gdt_init();
 	idt_init();
+	debug("test");
 	while (1)
 	{
 		asm volatile("hlt");
