@@ -1,6 +1,7 @@
 #include "kernel/vga.h"
 #include "kernel/GDT.h"
 #include "kernel/idt.h"
+#include "utils/debug/debug.h"
 
 void kmain()
 {
@@ -9,6 +10,7 @@ void kmain()
 	kprint("Site: https://docs.blumix.dpdns.org/ \n", WHITE);
 	gdt_init();
 	idt_init();
+	debug("test");
 	while (1)
 	{
 		asm volatile("hlt");
