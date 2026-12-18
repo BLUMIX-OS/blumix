@@ -1,1 +1,111 @@
-#include "kernel/memory/PMM.hpp"
+#include "kernel/memory/PMM.h"
+#include "kernel/vga.h"
+#include "utils/stack.hpp"
+#include "kernel/boot.h"
+#include <stdint.h>
+#include "utils/debug/debug.h"
+
+static uintptr_t pmm_stack_storage[PMM_STACK_SIZE];
+
+PMM::PMM(uintptr_t start, uintptr_t end) : stack(start, end)
+{
+}
+bool is_forbidden_frame(uintptr_t ptr)
+{
+	if (ptr < 0x100000)
+	{
+		return true;
+	}
+	if (ptr > UINTPTR_MAX - PAGE_SIZE)
+	{
+		return true;
+	}
+	uintptr_t k_start = (uintptr_t)__ehdr_start;
+	uintptr_t k_end = (uintptr_t)_end;
+
+	uintptr_t frame_end = ptr + PAGE_SIZE;
+
+	return frame_end > k_start && ptr < k_end;
+}
+static PMM pmm;
+uintptr_t PMM::allocate_frame()
+{
+	uintptr_t out;
+
+	if (!stack.peek(&out))
+	{
+		return 0;
+	}
+
+	stack.pop();
+	debug("a frame was allocated\n");
+	return out;
+}
+
+void PMM::free_frame(uintptr_t address)
+{
+
+	if (is_forbidden_frame(address))
+	{
+		return;
+	}
+
+	if (stack.isFull())
+	{
+		kprint("Memory full\n", RED);
+		return;
+	}
+	debug("another frame added\n");
+	stack.push(address);
+}
+
+extern "C" void init_PMM(const multiboot_info_t *mbi)
+{
+	if ((mbi->flags & (1U << 6)) == 0U)
+	{
+		kprint("[ERROR] memory map was not provided", RED);
+		return;
+	}
+	uintptr_t start = (uintptr_t)&pmm_stack_storage[0];
+	uintptr_t end = (uintptr_t)&pmm_stack_storage[PMM_STACK_SIZE];
+	pmm = PMM(start, end);
+
+	uintptr_t current = mbi->mmap_addr;
+	uintptr_t endMBI = current + mbi->mmap_length;
+
+	while (current < endMBI)
+	{
+		const auto *entry = reinterpret_cast<multiboot_mmap_entry_t *>(current);
+
+		if (entry->size < 20)
+		{
+			break;
+		}
+		uint64_t region_start = entry->addr;
+
+		if (entry->len > UINT64_MAX - region_start)
+		{
+			break;
+		}
+
+		if (entry->type == 1)
+		{
+
+			uint64_t aligned_start =
+				(entry->addr + PAGE_SIZE - 1) & ~(uint64_t)(PAGE_SIZE - 1);
+
+			uint64_t aligned_end =
+				(region_start + entry->len) & ~(uint64_t)(PAGE_SIZE - 1);
+
+			for (uint64_t frame = aligned_start; frame < aligned_end;
+			     frame += PAGE_SIZE)
+			{
+				pmm.free_frame(static_cast<uintptr_t>(frame));
+			}
+			break;
+		}
+
+		current += entry->size + sizeof(entry->size);
+	}
+	debug("PMM initiated\n");
+}

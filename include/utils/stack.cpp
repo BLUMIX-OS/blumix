@@ -1,12 +1,11 @@
 #include "utils/stack.hpp"
 
 template <typename T>
-Stack<T>::Stack(uintptr_t bottom, uintptr_t top)
-    : bottom(bottom), top(top), size(top >= bottom ? top - bottom : 0),
-      pointer(top >= bottom ? top : bottom)
+Stack<T>::Stack(uintptr_t bottom_addr, uintptr_t top_addr)
+    : bottom(bottom_addr), top(top_addr), pointer(top_addr),
+      size(top_addr >= bottom_addr ? (top_addr - bottom_addr) / sizeof(T) : 0)
 {
 }
-
 template <typename T> size_t Stack<T>::getSize() const
 {
 	return size;
@@ -14,7 +13,7 @@ template <typename T> size_t Stack<T>::getSize() const
 
 template <typename T> bool Stack<T>::isFull() const
 {
-	return pointer - bottom < sizeof(T);
+	return pointer < bottom + sizeof(T);
 }
 
 template <typename T> bool Stack<T>::isEmpty() const
@@ -28,13 +27,13 @@ template <typename T> bool Stack<T>::peek(T *out) const
 	{
 		return false;
 	}
-	*out = *reinterpret_cast<T *>(pointer);
+	*out = *reinterpret_cast<const T *>(pointer);
 	return true;
 }
 
 template <typename T> uintptr_t Stack<T>::getTop() const
 {
-	return top;
+	return pointer;
 }
 
 template <typename T> uintptr_t Stack<T>::getPointer() const
@@ -63,3 +62,8 @@ template <typename T> bool Stack<T>::push(T value)
 
 	return true;
 }
+
+template <typename T> Stack<T>::Stack()
+{
+}
+template class Stack<uintptr_t>;

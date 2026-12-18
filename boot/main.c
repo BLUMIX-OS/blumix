@@ -3,8 +3,9 @@
 #include "kernel/GDT.h"
 #include "kernel/idt.h"
 #include "utils/debug/debug.h"
+#include "kernel/memory/PMM.h"
 
-void kmain(uint32_t magic, multiboot_info_t *mbi)
+void kmain(uint32_t magic, const multiboot_info_t *mbi)
 {
 	if (magic != 0x2BADB002 || !(mbi->flags & (1 << 6)))
 	{
@@ -16,6 +17,7 @@ void kmain(uint32_t magic, multiboot_info_t *mbi)
 	kprint("Site: https://docs.blumix.dpdns.org/ \n", WHITE);
 	gdt_init();
 	idt_init();
+	init_PMM(mbi);
 	debug("test");
 	while (1)
 	{

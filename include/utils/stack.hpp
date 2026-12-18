@@ -15,6 +15,7 @@ template <typename T> class Stack
 
       public:
 	Stack(uintptr_t bottom, uintptr_t top);
+	Stack();
 
 	bool push(T value);
 	bool pop();

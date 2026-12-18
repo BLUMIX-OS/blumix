@@ -58,7 +58,13 @@ clean:
 
 
 run: $(ISO)
-	qemu-system-i386 -cdrom $(ISO) -no-reboot -no-shutdown -debugcon stdio > log.log
+	qemu-system-i386 -cdrom $(ISO) -no-reboot -no-shutdown \
+		-debugcon stdio 2>&1 | { \
+			log=$$(mktemp); \
+			cat > "$$log"; \
+			cp "$$log" log.log; \
+			rm -f "$$log"; \
+		}
 
 .PHONY: all clean run
 format:
