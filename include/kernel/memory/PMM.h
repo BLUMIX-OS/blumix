@@ -14,8 +14,9 @@ class PMM
 	Stack<uintptr_t> stack;
 
       public:
+
 	PMM(uintptr_t start, uintptr_t end);
-	PMM();
+	PMM() = default;
 	uintptr_t allocate_frame();
 	void free_frame(uintptr_t address);
 };
@@ -33,6 +34,7 @@ extern "C"
 
 #ifdef __cplusplus
 }
+PMM& getPMM();
 #endif
 
 #endif

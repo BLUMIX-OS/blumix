@@ -4,6 +4,10 @@
 #include "kernel/idt.h"
 #include "utils/debug/debug.h"
 #include "kernel/memory/PMM.h"
+#include "i386/memory/VMM.h"
+
+void kmain(uint32_t magic, const multiboot_info_t *mbi);
+int atexit(void (*func)(void));
 
 void kmain(uint32_t magic, const multiboot_info_t *mbi)
 {
@@ -18,6 +22,7 @@ void kmain(uint32_t magic, const multiboot_info_t *mbi)
 	gdt_init();
 	idt_init();
 	init_PMM(mbi);
+	vmm_init(mbi);
 	debug("test");
 	while (1)
 	{

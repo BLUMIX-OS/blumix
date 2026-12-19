@@ -10,7 +10,7 @@ static uintptr_t pmm_stack_storage[PMM_STACK_SIZE];
 PMM::PMM(uintptr_t start, uintptr_t end) : stack(start, end)
 {
 }
-bool is_forbidden_frame(uintptr_t ptr)
+static bool is_forbidden_frame(uintptr_t ptr)
 {
 	if (ptr < 0x100000)
 	{
@@ -50,8 +50,9 @@ void PMM::free_frame(uintptr_t address)
 		return;
 	}
 
-	if (address % PAGE_SIZE != 0){
-    	return;
+	if (address % PAGE_SIZE != 0)
+	{
+		return;
 	}
 
 	if (stack.isFull())
@@ -106,10 +107,14 @@ extern "C" void init_PMM(const multiboot_info_t *mbi)
 			{
 				pmm.free_frame(static_cast<uintptr_t>(frame));
 			}
-			
 		}
 
 		current += entry->size + sizeof(entry->size);
 	}
 	debug("PMM initiated\n");
+}
+
+PMM &getPMM()
+{
+	return pmm;
 }

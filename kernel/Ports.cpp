@@ -2,23 +2,16 @@
 
 #include <stdint.h>
 
-Port::Port(uint16_t port)
+Port::Port(uint16_t port_num)
 {
-	this->port = port;
+    this->port = port_num;
 }
 
-Port8Bit::Port8Bit(uint16_t port) : Port(port)
-{
-}
-Port8BitSlow::Port8BitSlow(uint16_t port) : Port8Bit(port)
-{
-}
-Port16Bit::Port16Bit(uint16_t port) : Port(port)
-{
-}
-Port32Bit::Port32Bit(uint16_t port) : Port(port)
-{
-}
+Port8Bit::Port8Bit(uint16_t port_num) : Port(port_num) {}
+Port8BitSlow::Port8BitSlow(uint16_t port_num) : Port8Bit(port_num) {}
+Port16Bit::Port16Bit(uint16_t port_num) : Port(port_num) {}
+Port32Bit::Port32Bit(uint16_t port_num) : Port(port_num) {}
+
 
 uint8_t Port8Bit::Read()
 {

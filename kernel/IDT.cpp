@@ -17,14 +17,15 @@ IDT::Descriptor::Descriptor()
 IDT::IDT() : pointer{0, 0}
 {
 }
-IDT::Descriptor::Descriptor(uint32_t offset, uint16_t selector, uint8_t type_attributes)
+IDT::Descriptor::Descriptor(uint32_t offset, uint16_t selector_, uint8_t type_attributes_)
 {
 	this->offset_low = offset & 0xFFFF;
-	this->selector = selector;
+	this->selector = selector_;
 	this->zero = 0;
-	this->type_attributes = type_attributes;
+	this->type_attributes = type_attributes_;
 	this->offset_high = (offset >> 16) & 0xFFFF;
 }
+
 
 uint32_t IDT::Descriptor::getOffset() const
 {
@@ -54,6 +55,7 @@ void IDT::load()
 
 extern "C" void isr_handler(const Registers *regs)
 {
+	(void)regs;
 	kprint("todo: not implemented\n", GREEN);
 }
 
