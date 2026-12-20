@@ -1,0 +1,130 @@
+name: CD
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to publish (defaults to the ref the workflow runs on)'
+        required: false
+        type: string
+      message:
+        description: 'Release message (leave empty to auto-generate notes: commits, merged PRs, new contributors)'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+  MESSAGE: ${{ inputs.message || '' }}
+
+jobs:
+  publish-iso:
+    name: Build and publish ISO
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate tag
+        run: |
+          if ! [[ "$TAG" =~ ^v[0-9] ]]; then
+            echo "::error::'$TAG' is not a release tag (expected something like v0.1.0). Pass a tag via the 'tag' input."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+          fetch-depth: 0
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential gcc-multilib g++-multilib \
+            nasm mold \
+            grub-pc-bin grub-common grub-efi-amd64-bin \
+            xorriso mtools \
+            qemu-system-x86 ovmf
+
+      - name: Build ISO
+        run: make -j"$(nproc)"
+
+      - name: Verify bootable ISO
+        run: |
+          iso=build/kernel.iso
+          test -s "$iso"
+          file "$iso"
+          file "$iso" | grep -qi 'ISO 9660'
+
+          # Prove the image is bootable media (El Torito) and not a bare kernel.
+          report="$(xorriso -indev "$iso" -report_el_torito plain 2>&1)"
+          printf '%s\n' "$report"
+          grep -q 'Boot record  : El Torito' <<<"$report"
+          grep -q 'El Torito boot img' <<<"$report"
+
+          contents="$(xorriso -indev "$iso" -find /boot -type f -exec lsdl 2>&1)"
+          grep -q '/boot/kernel.bin' <<<"$contents"
+          grep -q '/boot/grub/grub.cfg' <<<"$contents"
+
+          echo "OK: bootable GRUB ISO with kernel payload."
+
+      - name: Smoke-test boot in QEMU
+        run: |
+          iso=build/kernel.iso
+          vars="$RUNNER_TEMP/OVMF_VARS.fd"
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd "$vars"
+
+          qemu-system-x86_64 -m 256 -cdrom "$iso" \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,file="$vars" \
+            -display none -debugcon stdio -no-reboot -no-shutdown > boot.log 2>&1 &
+          qpid=$!
+
+          # The kernel writes "test" to port 0xE9 at the end of kmain().
+          for _ in $(seq 1 60); do
+            grep -aq 'test' boot.log && break
+            sleep 1
+          done
+          kill "$qpid" 2>/dev/null || true
+          wait "$qpid" 2>/dev/null || true
+
+          if ! grep -aq 'test' boot.log; then
+            echo "::error::ISO did not boot to kernel output"
+            tail -50 boot.log
+            exit 1
+          fi
+          echo "OK: ISO booted and the kernel reached kmain() output."
+
+      - name: Name boot ISO
+        run: mv build/kernel.iso "build/blumix-${TAG}.iso"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          iso="build/blumix-${TAG}.iso"
+          title="Blumix OS ${TAG}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; updating the ISO asset."
+            gh release upload "$TAG" "$iso" --clobber
+            if [ -n "$MESSAGE" ]; then
+              gh release edit "$TAG" --title "$title" --notes "$MESSAGE"
+            fi
+          elif [ -n "$MESSAGE" ]; then
+            gh release create "$TAG" "$iso" --title "$title" --notes "$MESSAGE"
+          else
+            # Default message: GitHub-generated notes with "What's Changed",
+            # merged pull requests, new contributors and the full changelog link.
+            gh release create "$TAG" "$iso" --title "$title" --generate-notes
+          fi
