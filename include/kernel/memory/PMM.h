@@ -7,7 +7,7 @@
 #define PMM_STACK_SIZE 1048576
 #define PAGE_SIZE 4096
 #ifdef __cplusplus
-#include "utils/stack.hpp"
+#include "utils/stack/stack.hpp"
 class PMM
 {
       private:
