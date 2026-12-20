@@ -1,0 +1,39 @@
+#ifndef VMM_H
+#define VMM_H
+#include <stdint.h>
+#include "kernel/boot.h"
+#define PD_SIZE 1024
+
+#ifdef __cplusplus
+
+
+
+class VMM_I386{
+private:
+    alignas(4096) uintptr_t PD[PD_SIZE];
+public:
+    VMM_I386();
+    void map(uintptr_t virt, uintptr_t phys, uintptr_t flags);
+    void unmap(uintptr_t virt);
+
+    uintptr_t virt_to_phys(uintptr_t virt);
+
+    void activate();
+    inline static void enable_paging();
+
+    void destroy();
+};
+
+#endif //  __cplusplus
+
+#ifdef __cplusplus
+extern "C"
+{
+#endif
+
+	void vmm_init(const multiboot_info_t *mbi);
+
+#ifdef __cplusplus
+}
+#endif
+#endif // VMM_H

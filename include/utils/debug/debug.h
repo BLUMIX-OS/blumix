@@ -2,10 +2,11 @@
 #define DEBUG_H
 
 #ifdef __cplusplus
-extern "C" {
+extern "C"
+{
 #endif
 
-void debug(const char *str);
+	void debug(const char *str);
 
 #ifdef __cplusplus
 }

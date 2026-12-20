@@ -9,14 +9,19 @@ align 4
     dd MAGIC
     dd FLAGS
     dd CHECKSUM
+    dd 0, 0, 0, 0, 0
+    dd 0
+    dd 1024
+    dd 768
+    dd 32
 
 global _start:function (_start.end - _start)
 _start:
     cli 
     cld
     mov esp, stack_top
-
-    mov dword [0xB8000], 0x0F4B0F42
+    push ebx
+    push eax
 
     extern kmain
     call kmain

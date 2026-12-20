@@ -7,7 +7,7 @@ WARNFLAGS = -Wall -Wextra -Wshadow -Wundef -Wcast-align -Wpointer-arith \
             -Wwrite-strings -Wredundant-decls -Wmissing-declarations
 
 CFLAGS   = -m32 -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-           -mgeneral-regs-only -O2 $(WARNFLAGS) -I ./include
+           -mgeneral-regs-only -O2 $(WARNFLAGS) -I ./include -I ./arch
 CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti -fno-use-cxa-atexit \
            -fno-threadsafe-statics -Wnull-dereference
 ASMFLAGS = -f elf32
@@ -58,7 +58,13 @@ clean:
 
 
 run: $(ISO)
-	qemu-system-i386 -cdrom $(ISO) -no-reboot -no-shutdown -debugcon stdio > log.log
+	qemu-system-i386 -cdrom $(ISO) -no-reboot -no-shutdown \
+		-debugcon stdio 2>&1 | { \
+			log=$$(mktemp); \
+			cat > "$$log"; \
+			cp "$$log" log.log; \
+			rm -f "$$log"; \
+		}
 
 .PHONY: all clean run
 format:
