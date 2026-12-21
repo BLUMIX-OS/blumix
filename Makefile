@@ -6,8 +6,9 @@ LD  = mold
 WARNFLAGS = -Wall -Wextra -Wshadow -Wundef -Wcast-align -Wpointer-arith \
             -Wwrite-strings -Wredundant-decls -Wmissing-declarations
 
+INCLUDE = -I ./include -I ./arch/include -I ./drivers/include
 CFLAGS   = -m32 -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-           -mgeneral-regs-only -O2 $(WARNFLAGS) -I ./include -I ./arch
+           -mgeneral-regs-only -O2 $(WARNFLAGS)  $(INCLUDE)
 CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti -fno-use-cxa-atexit \
            -fno-threadsafe-statics -Wnull-dereference
 ASMFLAGS = -f elf32
@@ -72,6 +73,6 @@ format:
 lint:
 	cppcheck --enable=warning,style,performance,portability \
 		--platform=unix32 --std=c++17 --suppress=missingIncludeSystem \
-		-I ./include $(CFILES) $(CPPFILES)
+		$(INCLUDE) $(CFILES) $(CPPFILES)
 	clang-tidy $(CFILES) $(CPPFILES) -- \
-		-m32 -ffreestanding -fno-exceptions -fno-rtti -I ./include
+		-m32 -ffreestanding -fno-exceptions -fno-rtti $(INCLUDE)

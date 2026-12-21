@@ -1,5 +1,5 @@
 
-#include "kernel/vga.h"
+#include <vga/vga.h>
 
 #include <stdint.h>
 

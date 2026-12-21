@@ -1,6 +1,7 @@
 #include <stddef.h>
+#include <stdint.h>
 
-extern "C" void* memset(void* dest, int val, size_t len);
+extern "C" void *memset(void *dest, int val, size_t len);
 
 void operator delete(void *ptr) noexcept
 {
@@ -13,13 +14,12 @@ void operator delete(void *ptr, size_t size) noexcept
 	(void)size;
 }
 
-#include <stddef.h>
-#include <stdint.h>
-
-extern "C" void* memset(void* dest, int val, size_t len) {
-    uint8_t* ptr = (uint8_t*)dest;
-    while (len-- > 0) {
-        *ptr++ = (uint8_t)val;
-    }
-    return dest;
+extern "C" void *memset(void *dest, int val, size_t len)
+{
+	uint8_t *ptr = reinterpret_cast<uint8_t *>(dest);
+	while (len-- > 0)
+	{
+		*ptr++ = (uint8_t)val;
+	}
+	return dest;
 }

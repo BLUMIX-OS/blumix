@@ -1,6 +1,6 @@
-#include "kernel/IDT.hpp"
-#include "kernel/vga.h"
-#include "kernel/idt.h"
+#include <kernel/idt/IDT.hpp>
+#include <vga/vga.h>
+#include <kernel/idt/idt.h>
 
 #include <stdint.h>
 
@@ -25,7 +25,6 @@ IDT::Descriptor::Descriptor(uint32_t offset, uint16_t selector_, uint8_t type_at
 	this->type_attributes = type_attributes_;
 	this->offset_high = (offset >> 16) & 0xFFFF;
 }
-
 
 uint32_t IDT::Descriptor::getOffset() const
 {

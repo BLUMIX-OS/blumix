@@ -1,17 +1,24 @@
-#include "kernel/Ports.hpp"
+#include <kernel/ports/Ports.hpp>
 
 #include <stdint.h>
 
 Port::Port(uint16_t port_num)
 {
-    this->port = port_num;
+	this->port = port_num;
 }
 
-Port8Bit::Port8Bit(uint16_t port_num) : Port(port_num) {}
-Port8BitSlow::Port8BitSlow(uint16_t port_num) : Port8Bit(port_num) {}
-Port16Bit::Port16Bit(uint16_t port_num) : Port(port_num) {}
-Port32Bit::Port32Bit(uint16_t port_num) : Port(port_num) {}
-
+Port8Bit::Port8Bit(uint16_t port_num) : Port(port_num)
+{
+}
+Port8BitSlow::Port8BitSlow(uint16_t port_num) : Port8Bit(port_num)
+{
+}
+Port16Bit::Port16Bit(uint16_t port_num) : Port(port_num)
+{
+}
+Port32Bit::Port32Bit(uint16_t port_num) : Port(port_num)
+{
+}
 
 uint8_t Port8Bit::Read()
 {

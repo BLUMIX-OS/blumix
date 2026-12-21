@@ -1,7 +1,7 @@
 #include "kernel/memory/PMM.h"
-#include "kernel/vga.h"
+#include <vga/vga.h>
 #include "utils/stack/stack.hpp"
-#include "kernel/boot.h"
+#include <boot/boot.h>
 #include <stdint.h>
 #include "utils/debug/debug.h"
 
@@ -97,20 +97,20 @@ extern "C" void init_PMM(const multiboot_info_t *mbi)
 		{
 			uint64_t end64 = entry->addr + entry->len;
 
-			
-			uint32_t aligned_start =
-				static_cast<uint32_t>((entry->addr + PAGE_SIZE - 1) & ~(uint64_t)(PAGE_SIZE - 1));
+			uint32_t aligned_start = static_cast<uint32_t>(
+				(entry->addr + PAGE_SIZE - 1) & ~(uint64_t)(PAGE_SIZE - 1));
 
-			uint32_t aligned_end = (end64 > UINT32_MAX)
-				? 0xFFFFF000
-				: static_cast<uint32_t>(end64 & ~(uint64_t)(PAGE_SIZE - 1));
+			uint32_t aligned_end =
+				(end64 > UINT32_MAX)
+					? 0xFFFFF000
+					: static_cast<uint32_t>(end64 & ~(uint64_t)(PAGE_SIZE - 1));
 
-			for (uint32_t frame = aligned_start; frame < aligned_end; frame += PAGE_SIZE)
+			for (uint32_t frame = aligned_start; frame < aligned_end;
+			     frame += PAGE_SIZE)
 			{
 				pmm.free_frame(static_cast<uintptr_t>(frame));
 			}
 		}
-
 
 		current += entry->size + sizeof(entry->size);
 	}

@@ -1,7 +1,7 @@
 #ifndef __PMM_HPP
 #define __PMM_HPP
 
-#include "kernel/boot.h"
+#include <boot/boot.h>
 #include <stdint.h>
 
 #define PMM_STACK_SIZE 1048576
@@ -14,7 +14,6 @@ class PMM
 	Stack<uintptr_t> stack;
 
       public:
-
 	PMM(uintptr_t start, uintptr_t end);
 	PMM() = default;
 	uintptr_t allocate_frame();
@@ -34,7 +33,7 @@ extern "C"
 
 #ifdef __cplusplus
 }
-PMM& getPMM();
+PMM &getPMM();
 #endif
 
 #endif
