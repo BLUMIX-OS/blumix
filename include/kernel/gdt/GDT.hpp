@@ -2,7 +2,7 @@
 #define __GDT_HPP
 
 #include <stdint.h>
-#include <1386/segments/TSS.hpp>
+#include <i386/segments/TSS.hpp>
 #include <utils/stack/stack.hpp>
 
 #define MAX_CPUS 32

@@ -1,6 +1,6 @@
 #include <kernel/kernel.h>
 #include <utils/debug/debug.h>
-#include <1386/memory/VMM.h>
+#include <i386/memory/VMM.h>
 #include <vga/vga.h>
 #include <boot/boot.h>
 
