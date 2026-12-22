@@ -1,9 +1,9 @@
-#include "kernel/memory/PMM.h"
+#include <kernel/memory/PMM.h>
 #include <vga/vga.h>
-#include "utils/stack/stack.hpp"
+#include <utils/stack/stack.hpp>
 #include <boot/boot.h>
 #include <stdint.h>
-#include "utils/debug/debug.h"
+#include <utils/debug/debug.h>
 
 static uintptr_t pmm_stack_storage[PMM_STACK_SIZE];
 
