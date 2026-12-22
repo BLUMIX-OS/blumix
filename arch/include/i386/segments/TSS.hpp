@@ -69,14 +69,14 @@ private:
     uint16_t reserved12;
     uint16_t IOMapBaseAddress;
 
-    uint32_t SSP;
+
 public:
     TSS();
     void setKernelStack(uint16_t stackSegment, uint32_t stackPointer);
 
 }__attribute__((packed));
 
-static_assert(sizeof(TSS) == 108, "Alignment error in TSS size");
+static_assert(sizeof(TSS) == 104, "Alignment error in TSS size");
 
 
 #endif // TSS__HPP
