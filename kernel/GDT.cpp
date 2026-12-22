@@ -1,15 +1,44 @@
+<<<<<<< Updated upstream:kernel/GDT.cpp
 #include "kernel/GDT.hpp"
 #include "kernel/GDT.h"
 #include "kernel/vga.h"
+=======
+#include <kernel/gdt/GDT.hpp>
+#include <kernel/gdt/GDT.h>
+#include <vga/vga.h>
+#include <utils/stack/stack.hpp>
+#include <1386/segments/TSS.hpp>
+#include <utils/debug/debug.h>
+>>>>>>> Stashed changes:kernel/gdt/GDT.cpp
 
+
+alignas(16) uint8_t rawTssStacks[MAX_CPUS][16384];
 GlobalDescritorTable::GlobalDescritorTable()
     : nullDescritor(0, 0, 0, 0), codeSegment(0x00000000, 0x000FFFFF, 0x9A, 0xC),
       dataSegment(0x00000000, 0x000FFFFF, 0x92, 0xC)
 {
+	
+	for (uint32_t i = 0; i < MAX_CPUS; i++)
+	{
+		tss_list[i] = TSS();
+	}
+	for (uint32_t i = 0; i < MAX_CPUS; i++)
+	{
+		uintptr_t bottom = reinterpret_cast<uintptr_t>(rawTssStacks[i]);
+		uintptr_t top = bottom + sizeof(rawTssStacks[i]);
+		tssStack[i] = Stack<uint32_t>(bottom, top);
+	}
 
+	for (uint32_t i = 0; i < MAX_CPUS; i++)
+	{
+		uint32_t base = reinterpret_cast<uint32_t>(&tss_list[i]);
+		uint32_t limit = sizeof(TSS) - 1;
+
+		tssSegments[i] = SegmentDescritor(base, limit, 0x89, 0x0);
+	}
 	GDTPointer gdtr;
 
-	gdtr.limit = sizeof(SegmentDescritor) * 3 - 1;
+	gdtr.limit = sizeof(SegmentDescritor) * (3 + MAX_CPUS) - 1;
 	gdtr.base = (uint32_t)&nullDescritor;
 
 	asm volatile("lgdt %0" : : "m"(gdtr) : "memory");
@@ -17,6 +46,8 @@ GlobalDescritorTable::GlobalDescritorTable()
 
 	GDTPointer check;
 	asm volatile("sgdt %0" : "=m"(check));
+
+	load_tss(0);
 
 	kprint("GDT Base: ", GREEN);
 	kprintHex(check.base, GREEN);
@@ -62,6 +93,16 @@ GlobalDescritorTable &get_gdt()
 	static GlobalDescritorTable gdt;
 	return gdt;
 }
+
+void GlobalDescritorTable::load_tss(uint32_t cpu_id)
+{
+    uint32_t kernel_esp = tssStack[cpu_id].getTop();
+    tss_list[cpu_id].setKernelStack(getDataSegment(), kernel_esp);
+
+    uint16_t tss_selector = (3 + cpu_id) * sizeof(SegmentDescritor);
+    asm volatile("ltr %0" : : "r"(tss_selector));
+}
+
 
 void gdt_init(void)
 {
