@@ -1,15 +1,6 @@
-<<<<<<< Updated upstream:kernel/GDT.cpp
 #include "kernel/GDT.hpp"
 #include "kernel/GDT.h"
 #include "kernel/vga.h"
-=======
-#include <kernel/gdt/GDT.hpp>
-#include <kernel/gdt/GDT.h>
-#include <vga/vga.h>
-#include <utils/stack/stack.hpp>
-#include <1386/segments/TSS.hpp>
-#include <utils/debug/debug.h>
->>>>>>> Stashed changes:kernel/gdt/GDT.cpp
 
 
 alignas(16) uint8_t rawTssStacks[MAX_CPUS][16384];

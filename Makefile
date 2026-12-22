@@ -7,7 +7,7 @@ WARNFLAGS = -Wall -Wextra -Wshadow -Wundef -Wcast-align -Wpointer-arith \
             -Wwrite-strings -Wredundant-decls -Wmissing-declarations
 
 CFLAGS   = -m32 -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
-           -mgeneral-regs-only -O2 $(WARNFLAGS) -I ./include -I ./arch
+           -mgeneral-regs-only -O2 $(WARNFLAGS) -I ./include -I ./arch/include -I ./arch
 CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti -fno-use-cxa-atexit \
            -fno-threadsafe-statics -Wnull-dereference -g
 ASMFLAGS = -f elf32

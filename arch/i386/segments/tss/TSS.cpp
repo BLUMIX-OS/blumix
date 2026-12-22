@@ -1,4 +1,4 @@
-#include <1386/segments/TSS.hpp>
+#include <i386/segments/TSS.hpp>
 
 TSS::TSS(){
     __builtin_memset(this, 0, sizeof(TSS));

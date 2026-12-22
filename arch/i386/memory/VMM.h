@@ -19,6 +19,7 @@ public:
     uintptr_t virt_to_phys(uintptr_t virt);
 
     void activate();
+    VMM_I386* create_user_vmm();
     inline static void enable_paging();
 
     void destroy();

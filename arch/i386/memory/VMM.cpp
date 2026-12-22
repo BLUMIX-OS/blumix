@@ -1,4 +1,4 @@
-#include "i386/memory/VMM.h"
+#include <i386/memory/VMM.h>
 #include "stddef.h"
 #include "utils/bits/bits.h"
 #include "kernel/memory/PMM.h"
@@ -113,12 +113,12 @@ void VMM_I386::enable_paging()
 	asm volatile("mov %0, %%cr0" : : "r"(cr0) : "memory");
 }
 
-static VMM_I386 vmm;
+alignas(4096) static VMM_I386 vmm;
 void VMM_I386::destroy()
 {
 	PMM &pmm = getPMM();
 
-	for (size_t pdi = 0; pdi < 768; pdi++)
+	for (size_t pdi = 512; pdi < 1024; pdi++)
 	{
 
 		if ((this->PD[pdi] & 0x1) != 0)
@@ -212,4 +212,20 @@ extern "C" void vmm_init(const multiboot_info_t *mbi)
 	VMM_I386::enable_paging();
 
 	debug("VMM initiated and paging enabled!\n");
+}
+
+VMM_I386* VMM_I386::create_user_vmm(){
+	PMM &pmm = getPMM();
+
+	uintptr_t frame = pmm.allocate_frame();
+	VMM_I386* uservmm = reinterpret_cast<VMM_I386 *>(frame);
+	__builtin_memset(uservmm,0, sizeof(VMM_I386));
+
+	for (uint32_t i = 0; i < 512; i++) {
+        uservmm->PD[i] = vmm.PD[i];
+    }
+
+
+    return uservmm;
+
 }
