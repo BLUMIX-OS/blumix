@@ -1,6 +1,6 @@
 
 #include "utils/debug/debug.h"
-#include "kernel/Ports.hpp"
+#include <kernel/ports/Ports.hpp>
 #include <stddef.h>
 
 extern "C" void debug(const char *str)

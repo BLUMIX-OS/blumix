@@ -1,10 +1,8 @@
-#include "kernel/boot.h"
-#include "kernel/vga.h"
-#include "kernel/GDT.h"
-#include "kernel/idt.h"
-#include "utils/debug/debug.h"
-#include "kernel/memory/PMM.h"
-#include "i386/memory/VMM.h"
+#include <kernel/kernel.h>
+#include <utils/debug/debug.h>
+#include <1386/memory/VMM.h>
+#include <vga/vga.h>
+#include <boot/boot.h>
 
 void kmain(uint32_t magic, const multiboot_info_t *mbi);
 int atexit(void (*func)(void));

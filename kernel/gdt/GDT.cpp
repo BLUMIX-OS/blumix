@@ -1,6 +1,6 @@
-#include "kernel/GDT.hpp"
-#include "kernel/GDT.h"
-#include "kernel/vga.h"
+#include <kernel/gdt/GDT.hpp>
+#include <kernel/gdt/GDT.h>
+#include <vga/vga.h>
 
 
 alignas(16) uint8_t rawTssStacks[MAX_CPUS][16384];

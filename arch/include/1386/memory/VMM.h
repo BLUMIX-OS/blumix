@@ -1,7 +1,7 @@
 #ifndef VMM_H
 #define VMM_H
 #include <stdint.h>
-#include "kernel/boot.h"
+#include <boot/boot.h>
 #define PD_SIZE 1024
 
 #ifdef __cplusplus

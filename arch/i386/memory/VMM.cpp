@@ -1,8 +1,8 @@
-#include <i386/memory/VMM.h>
-#include "stddef.h"
-#include "utils/bits/bits.h"
-#include "kernel/memory/PMM.h"
-#include "utils/debug/debug.h"
+#include <1386/memory/VMM.h>
+#include <stddef.h>
+#include <utils/bits/bits.h>
+#include <kernel/memory/PMM.h>
+#include <utils/debug/debug.h>
 
 VMM_I386::VMM_I386()
 {
@@ -20,7 +20,7 @@ uintptr_t VMM_I386::virt_to_phys(uintptr_t virt)
 		return 0;
 	}
 
-	uint32_t *pt = reinterpret_cast<uint32_t *>(this->PD[pd_index] & 0xFFFFF000);
+	const uint32_t *pt = reinterpret_cast<uint32_t *>(this->PD[pd_index] & 0xFFFFF000);
 
 	if ((pt[pt_index] & 0x1) == 0)
 	{
@@ -124,7 +124,7 @@ void VMM_I386::destroy()
 		if ((this->PD[pdi] & 0x1) != 0)
 		{
 			uintptr_t pt_phys = this->PD[pdi] & 0xFFFFF000;
-			uint32_t *pt = reinterpret_cast<uint32_t *>(pt_phys);
+			const uint32_t *pt = reinterpret_cast<uint32_t *>(pt_phys);
 
 			for (size_t pti = 0; pti < 1024; pti++)
 			{
@@ -140,73 +140,102 @@ void VMM_I386::destroy()
 		}
 	}
 }
-extern "C" void vmm_init(const multiboot_info_t *mbi)
+namespace
 {
-	__builtin_memset(&vmm, 0, sizeof(VMM_I386));
 
+void map_kernel_region()
+{
 	for (uintptr_t addr = 0; addr < 0x400000; addr += PAGE_SIZE)
 	{
 		vmm.map(addr, addr, 0x3);
 	}
-
 
 	uintptr_t k_end = (reinterpret_cast<uintptr_t>(_end) + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
 	for (uintptr_t addr = 0x400000; addr < k_end; addr += PAGE_SIZE)
 	{
 		vmm.map(addr, addr, 0x3);
 	}
-	if ((mbi->flags & (1U << 6)) != 0U)
+}
+
+void map_mmap_entry(const multiboot_mmap_entry_t *entry)
+{
+	if (entry->type != 1 || entry->addr > UINT32_MAX)
 	{
-		uintptr_t current = mbi->mmap_addr;
-		uintptr_t endMBI = current + mbi->mmap_length;
-
-		while (current < endMBI)
-		{
-			const auto *entry =
-				reinterpret_cast<const multiboot_mmap_entry_t *>(current);
-			if (entry->size < 20)
-				break;
-
-			if (entry->type == 1 && entry->addr <= UINT32_MAX)
-			{
-				uint32_t start = entry->addr & ~(PAGE_SIZE - 1);
-				uint64_t end64 = entry->addr + entry->len;
-				uint32_t end =
-					(end64 > UINT32_MAX)
-						? 0xFFFFF000
-						: ((end64 + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1));
-
-				for (uint32_t addr = start; addr < end; addr += PAGE_SIZE)
-				{
-
-					if (vmm.virt_to_phys(addr) == 0 && addr != 0)
-					{
-						vmm.map(addr, addr, 0x3);
-					}
-				}
-			}
-			current += entry->size + sizeof(entry->size);
-		}
+		return;
 	}
 
-	if ((mbi->flags & (1U << 12)) != 0U && mbi->framebuffer_type == 1)
-	{
-		if (mbi->framebuffer_addr <= UINT32_MAX)
-		{
-			uintptr_t fb_start = static_cast<uintptr_t>(mbi->framebuffer_addr) & ~(PAGE_SIZE - 1);
-			uintptr_t fb_end = (static_cast<uintptr_t>(mbi->framebuffer_addr) +
-								(mbi->framebuffer_pitch * mbi->framebuffer_height) +
-								PAGE_SIZE - 1) & ~(PAGE_SIZE - 1);
+	uint32_t start = entry->addr & ~(PAGE_SIZE - 1);
+	uint64_t end64 = entry->addr + entry->len;
+	uint32_t end =
+		(end64 > UINT32_MAX) ? 0xFFFFF000 : ((end64 + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1));
 
-			for (uintptr_t addr = fb_start; addr < fb_end; addr += PAGE_SIZE)
-			{
-				if (vmm.virt_to_phys(addr) == 0)
-				{
-					vmm.map(addr, addr, 0x3);
-				}
-			}
+	for (uint32_t addr = start; addr < end; addr += PAGE_SIZE)
+	{
+		if (addr != 0 && vmm.virt_to_phys(addr) == 0)
+		{
+			vmm.map(addr, addr, 0x3);
 		}
 	}
+}
+
+void map_multiboot_memory(const multiboot_info_t *mbi)
+{
+	if ((mbi->flags & (1U << 6)) == 0U)
+	{
+		return;
+	}
+
+	uintptr_t current = mbi->mmap_addr;
+	uintptr_t endMBI = current + mbi->mmap_length;
+
+	while (current < endMBI)
+	{
+		const auto *entry = reinterpret_cast<const multiboot_mmap_entry_t *>(current);
+		if (entry->size < 20)
+		{
+			break;
+		}
+
+		map_mmap_entry(entry);
+		current += entry->size + sizeof(entry->size);
+	}
+}
+
+void map_framebuffer(const multiboot_info_t *mbi)
+{
+	if ((mbi->flags & (1U << 12)) == 0U || mbi->framebuffer_type != 1)
+	{
+		return;
+	}
+
+	if (mbi->framebuffer_addr > UINT32_MAX)
+	{
+		return;
+	}
+
+	uintptr_t fb_start = static_cast<uintptr_t>(mbi->framebuffer_addr) & ~(PAGE_SIZE - 1);
+	uintptr_t fb_end = (static_cast<uintptr_t>(mbi->framebuffer_addr) +
+			    (mbi->framebuffer_pitch * mbi->framebuffer_height) + PAGE_SIZE - 1) &
+			   ~(PAGE_SIZE - 1);
+
+	for (uintptr_t addr = fb_start; addr < fb_end; addr += PAGE_SIZE)
+	{
+		if (vmm.virt_to_phys(addr) == 0)
+		{
+			vmm.map(addr, addr, 0x3);
+		}
+	}
+}
+
+} // namespace
+
+extern "C" void vmm_init(const multiboot_info_t *mbi)
+{
+	__builtin_memset(&vmm, 0, sizeof(VMM_I386));
+
+	map_kernel_region();
+	map_multiboot_memory(mbi);
+	map_framebuffer(mbi);
 
 	vmm.activate();
 	VMM_I386::enable_paging();
