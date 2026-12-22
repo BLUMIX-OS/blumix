@@ -1,6 +1,6 @@
-#include "kernel/GDT.hpp"
-#include "kernel/GDT.h"
-#include "kernel/vga.h"
+#include <kernel/gdt/GDT.hpp>
+#include <kernel/gdt/GDT.h>
+#include <vga/vga.h>
 
 GlobalDescritorTable::GlobalDescritorTable()
     : nullDescritor(0, 0, 0, 0), codeSegment(0x00000000, 0x000FFFFF, 0x9A, 0xC),
