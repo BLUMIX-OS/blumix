@@ -37,11 +37,17 @@ class GlobalDescritorTable
 	GlobalDescritorTable();
 	~GlobalDescritorTable();
 	SegmentDescritor nullDescritor;
+	
 	SegmentDescritor codeSegment;
 	SegmentDescritor dataSegment;
+
+	SegmentDescritor userCodeSegment;
+	SegmentDescritor userDataSegment;
+
 	SegmentDescritor tssSegments[MAX_CPUS];
 	TSS tss_list[MAX_CPUS];
 	Stack<uint32_t> tssStack[MAX_CPUS];
+
 	static uint16_t getCodeSegment();
 	static uint16_t getDataSegment();
 	void load_tss(uint32_t cpu_id);

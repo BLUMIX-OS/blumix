@@ -108,7 +108,7 @@ void VMM_I386::enable_paging()
 	uint32_t cr0;
 	asm volatile("mov %%cr0, %0" : "=r"(cr0));
 
-	cr0 |= 0x80000000;
+	cr0 |= 0x80010000; 
 
 	asm volatile("mov %0, %%cr0" : : "r"(cr0) : "memory");
 }
