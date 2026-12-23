@@ -243,18 +243,18 @@ extern "C" void vmm_init(const multiboot_info_t *mbi)
 	debug("VMM initiated and paging enabled!\n");
 }
 
-VMM_I386* VMM_I386::create_user_vmm(){
+VMM_I386 *VMM_I386::create_user_vmm()
+{
 	PMM &pmm = getPMM();
 
 	uintptr_t frame = pmm.allocate_frame();
-	VMM_I386* uservmm = reinterpret_cast<VMM_I386 *>(frame);
-	__builtin_memset(uservmm,0, sizeof(VMM_I386));
+	VMM_I386 *uservmm = reinterpret_cast<VMM_I386 *>(frame);
+	__builtin_memset(uservmm, 0, sizeof(VMM_I386));
 
-	for (uint32_t i = 0; i < 512; i++) {
-        uservmm->PD[i] = vmm.PD[i];
-    }
+	for (uint32_t i = 0; i < 512; i++)
+	{
+		uservmm->PD[i] = vmm.PD[i];
+	}
 
-
-    return uservmm;
-
+	return uservmm;
 }

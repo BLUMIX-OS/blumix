@@ -16,7 +16,7 @@ struct GDTPointer
 
 class GlobalDescritorTable
 {
-public:
+      public:
 	class SegmentDescritor
 	{
 	      private:
@@ -33,7 +33,7 @@ public:
 		uint32_t getLimit();
 	} __attribute__((packed));
 
-public:
+      public:
 	GlobalDescritorTable();
 	~GlobalDescritorTable();
 	SegmentDescritor nullDescritor;
