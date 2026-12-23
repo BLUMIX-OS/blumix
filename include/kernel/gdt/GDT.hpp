@@ -37,7 +37,7 @@ class GlobalDescritorTable
 	GlobalDescritorTable();
 	~GlobalDescritorTable();
 	SegmentDescritor nullDescritor;
-	
+
 	SegmentDescritor codeSegment;
 	SegmentDescritor dataSegment;
 

@@ -5,8 +5,8 @@
 alignas(16) uint8_t rawTssStacks[MAX_CPUS][16384];
 GlobalDescritorTable::GlobalDescritorTable()
     : nullDescritor(0, 0, 0, 0), codeSegment(0x00000000, 0x000FFFFF, 0x9A, 0xC),
-      dataSegment(0x00000000, 0x000FFFFF, 0x92, 0xC),
-	  userCodeSegment(0, 0xFFFFF, 	0xFA, 0xC), userDataSegment(0, 0xFFFFF, 0xF2, 0xC)
+      dataSegment(0x00000000, 0x000FFFFF, 0x92, 0xC), userCodeSegment(0, 0xFFFFF, 0xFA, 0xC),
+      userDataSegment(0, 0xFFFFF, 0xF2, 0xC)
 {
 
 	for (uint32_t i = 0; i < MAX_CPUS; i++)
@@ -90,8 +90,8 @@ void GlobalDescritorTable::load_tss(uint32_t cpu_id)
 	uint32_t kernel_esp = tssStack[cpu_id].getTop();
 	tss_list[cpu_id].setKernelStack(getDataSegment(), kernel_esp);
 
-    uint16_t tss_selector = (5 + cpu_id) * sizeof(SegmentDescritor);
-    asm volatile("ltr %0" : : "r"(tss_selector));
+	uint16_t tss_selector = (5 + cpu_id) * sizeof(SegmentDescritor);
+	asm volatile("ltr %0" : : "r"(tss_selector));
 }
 
 void gdt_init(void)
