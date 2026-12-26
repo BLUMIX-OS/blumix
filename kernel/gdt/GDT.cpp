@@ -5,7 +5,8 @@
 alignas(16) uint8_t rawTssStacks[MAX_CPUS][16384];
 GlobalDescritorTable::GlobalDescritorTable()
     : nullDescritor(0, 0, 0, 0), codeSegment(0x00000000, 0x000FFFFF, 0x9A, 0xC),
-      dataSegment(0x00000000, 0x000FFFFF, 0x92, 0xC)
+      dataSegment(0x00000000, 0x000FFFFF, 0x92, 0xC), userCodeSegment(0, 0xFFFFF, 0xFA, 0xC),
+      userDataSegment(0, 0xFFFFF, 0xF2, 0xC)
 {
 
 	for (uint32_t i = 0; i < MAX_CPUS; i++)
@@ -28,7 +29,7 @@ GlobalDescritorTable::GlobalDescritorTable()
 	}
 	GDTPointer gdtr;
 
-	gdtr.limit = sizeof(SegmentDescritor) * (3 + MAX_CPUS) - 1;
+	gdtr.limit = sizeof(SegmentDescritor) * (5 + MAX_CPUS) - 1;
 	gdtr.base = (uint32_t)&nullDescritor;
 
 	asm volatile("lgdt %0" : : "m"(gdtr) : "memory");
@@ -46,6 +47,20 @@ GlobalDescritorTable::GlobalDescritorTable()
 	kprintHex(check.limit, GREEN);
 	kprint("\n", GREEN);
 }
+
+uint32_t GlobalDescritorTable::getCurrentCpuId()
+{
+	uint16_t tr;
+    asm volatile("str %0" : "=r"(tr));
+    return (tr / sizeof(SegmentDescritor)) - 5;
+}
+
+void GlobalDescritorTable::setKernelStackForCurrentCpu(uint32_t esp0)
+{
+	uint32_t cpu_id = getCurrentCpuId();
+	tss_list[cpu_id].setKernelStack(getDataSegment(), esp0);
+}
+
 
 GlobalDescritorTable::SegmentDescritor::SegmentDescritor(uint32_t base, uint32_t limit,
 							 uint8_t access, uint8_t flags)
@@ -89,7 +104,7 @@ void GlobalDescritorTable::load_tss(uint32_t cpu_id)
 	uint32_t kernel_esp = tssStack[cpu_id].getTop();
 	tss_list[cpu_id].setKernelStack(getDataSegment(), kernel_esp);
 
-	uint16_t tss_selector = (3 + cpu_id) * sizeof(SegmentDescritor);
+	uint16_t tss_selector = (5 + cpu_id) * sizeof(SegmentDescritor);
 	asm volatile("ltr %0" : : "r"(tss_selector));
 }
 

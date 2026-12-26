@@ -56,32 +56,49 @@ ISR_NOERRCODE 31
 
 
 isr_common_stub:
-    pushad            
+    pushad
 
     xor eax, eax
     mov ax, ds
     push eax
 
-    mov ax, 0x10      
+    xor eax, eax
+    mov ax, es
+    push eax
+
+    xor eax, eax
+    mov ax, fs
+    push eax
+
+    xor eax, eax
+    mov ax, gs
+    push eax
+
+    mov ax, 0x10
     mov ds, ax
     mov es, ax
     mov fs, ax
     mov gs, ax
 
-    push esp          
+    push esp
     call isr_handler
-    add esp, 4        
+    add esp, 4
+
+    pop eax
+    mov gs, ax
+
+    pop eax
+    mov fs, ax
+
+    pop eax
+    mov es, ax
 
     pop eax
     mov ds, ax
-    mov es, ax
-    mov fs, ax
-    mov gs, ax
 
     popad
     add esp, 8
-    iret
-    iret              
+    iret             
 section .data
 global isr_stub_table
 isr_stub_table:

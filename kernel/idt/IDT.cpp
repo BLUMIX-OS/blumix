@@ -1,6 +1,7 @@
 #include <kernel/idt/IDT.hpp>
 #include <vga/vga.h>
 #include <kernel/idt/idt.h>
+#include <utils/debug/debug.h>
 
 #include <stdint.h>
 
@@ -16,6 +17,10 @@ IDT::Descriptor::Descriptor()
 }
 IDT::IDT() : pointer{0, 0}
 {
+	for (int i = 0; i < 256; i++)
+	{
+		descriptors[i] = Descriptor();
+	}
 }
 IDT::Descriptor::Descriptor(uint32_t offset, uint16_t selector_, uint8_t type_attributes_)
 {
@@ -54,8 +59,72 @@ void IDT::load()
 
 extern "C" void isr_handler(const Registers *regs)
 {
-	(void)regs;
-	kprint("todo: not implemented\n", GREEN);
+	uint32_t vector = regs->int_no;
+
+	kprint("Exception vector: ", RED);
+	kprintHex(vector, RED);
+
+	kprint("Error Code: ", RED);
+	kprintHex(regs->err_code, RED);
+
+	switch (vector)
+	{
+	case 0:
+		kprint("Divide Error\n", RED);
+		debug("Divide Error\n");
+		break;
+	case 8:
+		kprint("Double Fault\n", RED);
+		debug("Double Fault\n");
+		break;
+	case 10:
+		kprint("Invalid TSS\n", RED);
+		debug("Invalid TSS\n");
+		break;
+	case 11:
+		kprint("Segment Not Present\n", RED);
+		debug("Segment Not Present\n");
+		break;
+	case 12:
+		kprint("Stack-Segment Fault\n", RED);
+		debug("Stack-Segment Fault\n");
+		break;
+	case 13:
+		kprint("General Protection\n", RED);
+		debug("General Protection\n");
+		break;
+	case 14:
+	{
+		uint32_t fault_address;
+
+		asm volatile("mov %%cr2, %0" : "=r"(fault_address));
+
+		kprint("Page Fault!\n", RED);
+		debug("Page Fault!\n");
+
+		kprintHex(fault_address, RED);
+		break;
+	}
+
+	case 17:
+		kprint("Alignment Check\n", RED);
+		debug("Alignment Check\n");
+		break;
+	case 21:
+		kprint("Control Protection Exception\n", RED);
+		debug("Control Protection Exception\n");
+		break;
+	default:
+		kprint("Unhandled exception!\n", RED);
+		debug("Unhandled exception!\n");
+		break;
+	}
+
+	asm volatile("cli");
+	for (;;)
+	{
+		asm volatile("hlt");
+	}
 }
 
 extern "C" void idt_init()
