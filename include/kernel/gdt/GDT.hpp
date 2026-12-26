@@ -51,6 +51,8 @@ class GlobalDescritorTable
 	static uint16_t getCodeSegment();
 	static uint16_t getDataSegment();
 	void load_tss(uint32_t cpu_id);
+	static uint32_t getCurrentCpuId();
+	void setKernelStackForCurrentCpu(uint32_t esp0);
 	static uint16_t getTSSSegment(uint32_t index);
 };
 GlobalDescritorTable &get_gdt();

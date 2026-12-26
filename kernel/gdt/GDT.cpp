@@ -48,6 +48,20 @@ GlobalDescritorTable::GlobalDescritorTable()
 	kprint("\n", GREEN);
 }
 
+uint32_t GlobalDescritorTable::getCurrentCpuId()
+{
+	uint16_t tr;
+    asm volatile("str %0" : "=r"(tr));
+    return (tr / sizeof(SegmentDescritor)) - 5;
+}
+
+void GlobalDescritorTable::setKernelStackForCurrentCpu(uint32_t esp0)
+{
+	uint32_t cpu_id = getCurrentCpuId();
+	tss_list[cpu_id].setKernelStack(getDataSegment(), esp0);
+}
+
+
 GlobalDescritorTable::SegmentDescritor::SegmentDescritor(uint32_t base, uint32_t limit,
 							 uint8_t access, uint8_t flags)
 {
