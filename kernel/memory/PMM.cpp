@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <kernel/memory/PMM.h>
 #include <vga/vga.h>
 #include <utils/stack/stack.hpp>
@@ -34,7 +35,7 @@ uintptr_t PMM::allocate_frame()
 
 	if (!stack.peek(&out))
 	{
-		return 0;
+		return NULL;
 	}
 
 	stack.pop();

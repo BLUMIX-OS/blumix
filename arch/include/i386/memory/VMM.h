@@ -17,6 +17,7 @@ public:
     void unmap(uintptr_t virt);
 
     uintptr_t virt_to_phys(uintptr_t virt);
+    uintptr_t allocate_page();
 
     void activate();
     static VMM_I386* create_user_vmm();
@@ -36,5 +37,6 @@ extern "C"
 
 #ifdef __cplusplus
 }
+VMM_I386& getVMM();
 #endif
 #endif // VMM_H

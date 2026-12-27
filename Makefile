@@ -59,7 +59,7 @@ clean:
 
 
 run: $(ISO)
-	qemu-system-i386 -cdrom $(ISO) -no-reboot -no-shutdown \
+	qemu-system-i386 -cdrom $(ISO) -no-reboot -no-shutdown -smp 4 \
 		-debugcon stdio 2>&1 | { \
 			log=$$(mktemp); \
 			cat > "$$log"; \

@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include <i386/memory/VMM.h>
 #include <stddef.h>
 #include <utils/bits/bits.h>
@@ -159,10 +160,13 @@ void map_kernel_region()
 
 void map_mmap_entry(const multiboot_mmap_entry_t *entry)
 {
-	if (entry->type != 1 || entry->addr > UINT32_MAX)
+	bool should_map = (entry->type >= 1 && entry->type <= 4);
+	if (!should_map || entry->addr > UINT32_MAX)
 	{
 		return;
 	}
+
+
 
 	uint32_t start = entry->addr & ~(PAGE_SIZE - 1);
 	uint64_t end64 = entry->addr + entry->len;
@@ -243,6 +247,21 @@ extern "C" void vmm_init(const multiboot_info_t *mbi)
 	debug("VMM initiated and paging enabled!\n");
 }
 
+uintptr_t VMM_I386::allocate_page()
+{
+	PMM &pmm = getPMM();
+	uintptr_t frame = pmm.allocate_frame();
+	if (frame == NULL)
+	{
+		return NULL;
+	}
+	map(frame, frame, 0x3);
+	return frame;
+}
+VMM_I386 &getVMM()
+{
+	return vmm;
+}
 VMM_I386 *VMM_I386::create_user_vmm()
 {
 	PMM &pmm = getPMM();

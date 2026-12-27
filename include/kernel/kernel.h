@@ -4,7 +4,7 @@
 #include <kernel/gdt/GDT.h>
 #include <kernel/idt/idt.h>
 #include <kernel/memory/PMM.h>
-
+#include <kernel/memory/maneger.h>
 #ifdef __cplusplus
 #include <kernel/gdt/GDT.hpp>
 #include <kernel/idt/IDT.hpp>
