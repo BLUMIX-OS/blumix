@@ -27,6 +27,10 @@ template <typename T> class List
 	{
 		return array[index / ITEMS_PER_PAGE][index % ITEMS_PER_PAGE];
 	}
+	const T &operator[](size_t index) const
+	{
+		return array[index / ITEMS_PER_PAGE][index % ITEMS_PER_PAGE];
+	}
 };
 
 #include <utils/structs/List.tpp>

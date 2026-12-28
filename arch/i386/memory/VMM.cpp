@@ -166,8 +166,6 @@ void map_mmap_entry(const multiboot_mmap_entry_t *entry)
 		return;
 	}
 
-
-
 	uint32_t start = entry->addr & ~(PAGE_SIZE - 1);
 	uint64_t end64 = entry->addr + entry->len;
 	uint32_t end =

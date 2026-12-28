@@ -1,4 +1,5 @@
 #include "kernel/CPU/ACPI.h"
+#include "kernel/CPU/CPU.h"
 #include "kernel/memory/maneger.h"
 #include <kernel/kernel.h>
 #include <utils/debug/debug.h>
@@ -26,6 +27,7 @@ void kmain(uint32_t magic, const multiboot_info_t *mbi)
 	kmalloc_init();
 	initACPI();
 	kprintHex(qttCpu(), RED);
+	initAllCpu();
 	debug("test");
 	while (1)
 	{

@@ -5,6 +5,8 @@
 #include <kernel/idt/idt.h>
 #include <kernel/memory/PMM.h>
 #include <kernel/memory/maneger.h>
+#include <kernel/clock/Time.h>
+#include <kernel/CPU/ACPI.h>
 #ifdef __cplusplus
 #include <kernel/gdt/GDT.hpp>
 #include <kernel/idt/IDT.hpp>

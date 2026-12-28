@@ -107,6 +107,21 @@ void GlobalDescritorTable::load_tss(uint32_t cpu_id)
 	asm volatile("ltr %0" : : "r"(tss_selector));
 }
 
+void GlobalDescritorTable::install_for_ap(uint32_t cpu_id)
+{
+	GDTPointer gdtr;
+	gdtr.limit = sizeof(SegmentDescritor) * (5 + MAX_CPUS) - 1;
+	gdtr.base = (uint32_t)&nullDescritor;
+	asm volatile("lgdt %0" : : "m"(gdtr) : "memory");
+	load_segments();
+	load_tss(cpu_id);
+}
+
+extern "C" void gdt_init_ap(uint32_t cpuid)
+{
+	get_gdt().install_for_ap(cpuid);
+}
+
 void gdt_init(void)
 {
 	(void)get_gdt();

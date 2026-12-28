@@ -50,6 +50,7 @@ class GlobalDescritorTable
 
 	static uint16_t getCodeSegment();
 	static uint16_t getDataSegment();
+	void install_for_ap(uint32_t cpu_id);
 	void load_tss(uint32_t cpu_id);
 	static uint32_t getCurrentCpuId();
 	void setKernelStackForCurrentCpu(uint32_t esp0);
