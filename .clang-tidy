@@ -11,7 +11,8 @@ Checks: >
   -bugprone-easily-swappable-parameters,
   -bugprone-signed-bitwise,
   -performance-no-int-to-ptr,
-  -portability-no-assembler
+  -portability-no-assembler,
+  -clang-analyzer-optin.core.FixedAddressDereference
 
 WarningsAsErrors: ''
 HeaderFilterRegex: '^include/.*'

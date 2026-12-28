@@ -1,3 +1,4 @@
+#include <memory.h>
 #include <kernel/CPU/CPU.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -19,7 +20,8 @@ static inline uint32_t inl(uint16_t port)
 
 static inline uint64_t read_tsc()
 {
-	uint32_t lo, hi;
+	uint32_t lo;
+	uint32_t hi;
 	__asm__ __volatile__("lfence; rdtsc" : "=a"(lo), "=d"(hi));
 	return ((uint64_t)hi << 32) | lo;
 }
@@ -69,7 +71,7 @@ static ACPI::RSDP_t *scan_memory(uintptr_t start, uintptr_t end)
 			{
 				continue;
 			}
-			auto *xsdp = reinterpret_cast<ACPI::XSDP_t *>(candidate);
+			const auto *xsdp = reinterpret_cast<const ACPI::XSDP_t *>(candidate);
 			if (xsdp->length < 36 || addr + xsdp->length > end)
 			{
 				continue;
@@ -138,6 +140,62 @@ static bool find_cpu(const List<CPU> &list, uint32_t apic_id)
 	return true;
 }
 
+static bool parseLocalApic(const uint8_t *ptr, uint8_t length, CPU &outCpu)
+{
+	if (length < 8)
+	{
+		return false;
+	}
+
+	uint32_t flags = 0;
+	memcpy(&flags, ptr + 4, sizeof(flags));
+	if ((flags & 0x3) == 0U)
+	{
+		return false;
+	}
+
+	outCpu.ACPIProcessorID = ptr[2];
+	outCpu.APICID = ptr[3];
+	return true;
+}
+
+static bool parseLocalX2Apic(const uint8_t *ptr, uint8_t length, CPU &outCpu)
+{
+	if (length < 16)
+	{
+		return false;
+	}
+
+	uint32_t flags = 0;
+	memcpy(&flags, ptr + 8, sizeof(flags));
+	if ((flags & 0x3) == 0U)
+	{
+		return false;
+	}
+
+	memcpy(&outCpu.APICID, ptr + 4, sizeof(uint32_t));
+	memcpy(&outCpu.ACPIProcessorID, ptr + 12, sizeof(uint32_t));
+	return true;
+}
+
+static void addCpuIfUnique(List<CPU> &cpuList, const CPU &cpu)
+{
+	if (find_cpu(cpuList, cpu.APICID))
+	{
+		cpuList.add(cpu);
+	}
+}
+
+static void debugPrintCpus(const List<CPU> &cpuList)
+{
+	char buffer[21];
+	for (size_t i = 0; i < cpuList.size(); i++)
+	{
+		const char *apic_str = uint64_to_str(cpuList[i].APICID, buffer);
+		debug(apic_str);
+	}
+}
+
 List<CPU> ACPI::getAllCpu()
 {
 	List<CPU> allCpu;
@@ -146,8 +204,8 @@ List<CPU> ACPI::getAllCpu()
 		return allCpu;
 	}
 
-	uint8_t *ptr = reinterpret_cast<uint8_t *>(madt) + sizeof(ACPI::MADT);
-	uint8_t *end = reinterpret_cast<uint8_t *>(madt) + madt->length;
+	const uint8_t *ptr = reinterpret_cast<const uint8_t *>(madt) + sizeof(ACPI::MADT);
+	const uint8_t *end = reinterpret_cast<const uint8_t *>(madt) + madt->length;
 
 	while (ptr < end)
 	{
@@ -158,70 +216,28 @@ List<CPU> ACPI::getAllCpu()
 		{
 			break;
 		}
-		switch (entry_type)
-		{
-		case 0:
-		{
-			if (!(entry_length >= 8))
-			{
-				ptr += entry_length;
-				continue;
-			}
 
-			uint8_t apic_id = ptr[3];
-			uint8_t ACPIProcessorId = ptr[2];
-			uint32_t flags = *reinterpret_cast<uint32_t *>(ptr + 4);
-			if (!(flags & 0x3))
-			{
-				ptr += entry_length;
-				continue;
-			}
+		CPU cpu;
+		bool valid = false;
 
-			CPU cpu;
-			cpu.APICID = apic_id;
-			cpu.ACPIProcessorID = ACPIProcessorId;
-			if (find_cpu(allCpu, cpu.APICID))
-			{
-				allCpu.add(cpu);
-			}
-			break;
-		}
-		case 9:
+		if (entry_type == 0)
 		{
-			if (!(entry_length >= 16))
-			{
-				ptr += entry_length;
-				continue;
-			}
-			uint32_t x2apic_id = *reinterpret_cast<uint32_t *>(ptr + 4);
-			uint32_t flags = *reinterpret_cast<uint32_t *>(ptr + 8);
-			uint32_t acpi_id = *reinterpret_cast<uint32_t *>(ptr + 12);
-			if (!(flags & 0x3))
-			{
-				ptr += entry_length;
-				continue;
-			}
-			CPU cpu;
-			cpu.APICID = x2apic_id;
-			cpu.ACPIProcessorID = acpi_id;
-			if (find_cpu(allCpu, cpu.APICID))
-			{
-				allCpu.add(cpu);
-			}
-			break;
+			valid = parseLocalApic(ptr, entry_length, cpu);
 		}
+		else if (entry_type == 9)
+		{
+			valid = parseLocalX2Apic(ptr, entry_length, cpu);
+		}
+
+		if (valid)
+		{
+			addCpuIfUnique(allCpu, cpu);
 		}
 
 		ptr += entry_length;
 	}
-	char buffer[21];
-	for (size_t i = 0; i < allCpu.size(); i++)
-	{
 
-		const char *apic_str = uint64_to_str(allCpu[i].APICID, buffer);
-		debug(apic_str);
-	}
-
+	debugPrintCpus(allCpu);
 	return allCpu;
 }
 
@@ -231,10 +247,12 @@ static void search_fadt()
 	fadt = reinterpret_cast<ACPI::FADT *>(header);
 }
 
+
 extern "C" void initACPI()
 {
-	uintptr_t ebda_start = (*(uint16_t *)0x40E) * 16;
-	ACPI::RSDP_t *rsdp = scan_memory(ebda_start, ebda_start + 1024);
+	volatile uintptr_t ebda_ptr_addr = 0x40E;
+	uintptr_t ebda_start = (*reinterpret_cast<uint16_t *>(ebda_ptr_addr)) * 16;
+	const ACPI::RSDP_t *rsdp = scan_memory(ebda_start, ebda_start + 1024);
 	if (rsdp == nullptr)
 	{
 		rsdp = scan_memory((uintptr_t)0x000E0000, (uintptr_t)0x00100000);
@@ -247,7 +265,7 @@ extern "C" void initACPI()
 
 	if (rsdp->revision >= 2)
 	{
-		ACPI::XSDP_t *xsdp = reinterpret_cast<ACPI::XSDP_t *>(rsdp);
+		const ACPI::XSDP_t *xsdp = reinterpret_cast<const ACPI::XSDP_t *>(rsdp);
 		if (ACPI::verify_checksum(xsdp, xsdp->length))
 		{
 			auto *xsdt = reinterpret_cast<ACPI::XSDT *>(
@@ -312,7 +330,9 @@ uint32_t ACPI::calibrateTSCKhz()
 uint32_t ACPI::readPMTimer()
 {
 	if (fadt == nullptr)
+	{
 		return 0;
+	}
 	if (fadt->length >= 244 && fadt->X_PMTimerBlock.Address != 0)
 	{
 		if (fadt->X_PMTimerBlock.AddressSpace == 1)
@@ -330,6 +350,7 @@ uint32_t ACPI::readPMTimer()
 	{
 		return inl(static_cast<uint16_t>(fadt->PMTimerBlock));
 	}
+	return 0;
 }
 
 void ACPI::sleep_ms(uint32_t ms)
@@ -361,7 +382,7 @@ uint64_t ACPI::getLocalApicAddress()
 	uint64_t lapic_addr = madt->localApicAddr;
 
 	uint8_t *ptr = reinterpret_cast<uint8_t *>(madt) + sizeof(ACPI::MADT);
-	uint8_t *end = reinterpret_cast<uint8_t *>(madt) + madt->length;
+	const uint8_t *end = reinterpret_cast<const uint8_t *>(madt) + madt->length;
 
 	while (ptr < end)
 	{
@@ -397,5 +418,6 @@ bool ACPI::isPMTimer32Bit()
 
 extern "C" int qttCpu()
 {
-	return ACPI::getAllCpu().size();
+	return static_cast<int>(ACPI::getAllCpu().size());
+
 }

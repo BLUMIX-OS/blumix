@@ -162,12 +162,12 @@ void kfree(void *ptr)
 }
 void *operator new(size_t size)
 {
-	return kmalloc(size ? size : 1);
+	return kmalloc((size != 0U) ? size : 1);
 }
 
 void *operator new[](size_t size)
 {
-	return kmalloc(size ? size : 1);
+	return kmalloc((size != 0U) ? size : 1);
 }
 
 void operator delete(void *ptr) noexcept
@@ -180,12 +180,12 @@ void operator delete[](void *ptr) noexcept
 	kfree(ptr);
 }
 
-void operator delete(void *ptr, size_t) noexcept
+void operator delete(void *ptr, size_t /*unused*/) noexcept
 {
 	kfree(ptr);
 }
 
-void operator delete[](void *ptr, size_t) noexcept
+void operator delete[](void *ptr, size_t /*unused*/) noexcept
 {
 	kfree(ptr);
 }

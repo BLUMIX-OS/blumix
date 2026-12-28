@@ -25,7 +25,7 @@ extern "C" const char *uint64_to_str(uint64_t value, char *buffer)
 
 	while (value > 0)
 	{
-		*--ptr = '0' + (value % 10);
+		*--ptr = static_cast<char>('0' + (value % 10));
 		value /= 10;
 	}
 

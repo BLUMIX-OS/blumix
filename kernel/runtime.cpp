@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <memory.h>
 
 extern "C" void *memset(void *dest, int val, size_t len);
 
