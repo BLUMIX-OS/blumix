@@ -6,7 +6,7 @@ LD  = mold
 WARNFLAGS = -Wall -Wextra -Wshadow -Wundef -Wcast-align -Wpointer-arith \
             -Wwrite-strings -Wredundant-decls -Wmissing-declarations
 
-INCLUDE = -I ./include -I ./arch/include -I ./drivers/include
+INCLUDE = -I ./include
 CFLAGS   = -m32 -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
            -mgeneral-regs-only -O2 $(WARNFLAGS)  $(INCLUDE)
 CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti -fno-use-cxa-atexit \
@@ -59,7 +59,7 @@ clean:
 
 
 run: $(ISO)
-	qemu-system-i386 -cdrom $(ISO) -no-reboot -no-shutdown \
+	qemu-system-i386 -cdrom $(ISO) -no-reboot -no-shutdown -smp 4 \
 		-debugcon stdio 2>&1 | { \
 			log=$$(mktemp); \
 			cat > "$$log"; \

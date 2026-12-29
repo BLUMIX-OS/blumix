@@ -1,5 +1,41 @@
+/*
+ * BLUMIX Operating System
+ *
+ * File:        PMM.cpp
+ * Description: Implements the Physical Memory Manager (PMM),
+ *              including physical frame allocation, frame deallocation,
+ *              memory map processing and reserved frame protection.
+ *
+ * Copyright (C) 2026 BLUMIX-OS Contributors
+ *
+ * Authors:
+ *   LuisOtavio13
+ *
+ * Maintainers:
+ *   LuisOtavio13
+ *   BrunoRNS
+ *
+ * Version:     0.0.2
+ * License:     GNU General Public License v3.0 or later
+ *
+ * This file is part of BLUMIX.
+ *
+ * BLUMIX is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version.
+ *
+ * BLUMIX is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with BLUMIX. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#include <stddef.h>
 #include <kernel/memory/PMM.h>
-#include <vga/vga.h>
+#include <drivers/vga/vga.h>
 #include <utils/stack/stack.hpp>
 #include <boot/boot.h>
 #include <stdint.h>

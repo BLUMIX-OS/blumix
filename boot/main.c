@@ -1,7 +1,10 @@
+#include "kernel/CPU/ACPI.h"
+#include "kernel/CPU/CPU.h"
+#include "kernel/memory/manager.h"
 #include <kernel/kernel.h>
 #include <utils/debug/debug.h>
-#include <i386/memory/VMM.h>
-#include <vga/vga.h>
+#include <arch/i386/memory/VMM.h>
+#include <drivers/vga/vga.h>
 #include <boot/boot.h>
 
 void kmain(uint32_t magic, const multiboot_info_t *mbi);
@@ -21,6 +24,10 @@ void kmain(uint32_t magic, const multiboot_info_t *mbi)
 	idt_init();
 	init_PMM(mbi);
 	vmm_init(mbi);
+	kmalloc_init();
+	initACPI();
+	kprintHex(qttCpu(), RED);
+	initAllCpu();
 	debug("test");
 	while (1)
 	{

@@ -1,4 +1,4 @@
-#include <i386/segments/TSS.hpp>
+#include <arch/i386/segments/TSS.hpp>
 #include <utils/debug/debug.h>
 TSS::TSS()
 {

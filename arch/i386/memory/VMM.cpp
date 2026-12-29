@@ -1,8 +1,13 @@
-#include <i386/memory/VMM.h>
 #include <stddef.h>
+#include <arch/i386/memory/VMM.h>
 #include <utils/bits/bits.h>
 #include <kernel/memory/PMM.h>
 #include <utils/debug/debug.h>
+
+inline void *operator new(size_t, void *ptr) noexcept
+{
+	return ptr;
+}
 
 VMM_I386::VMM_I386()
 {
@@ -159,7 +164,8 @@ void map_kernel_region()
 
 void map_mmap_entry(const multiboot_mmap_entry_t *entry)
 {
-	if (entry->type != 1 || entry->addr > UINT32_MAX)
+	bool should_map = (entry->type >= 1 && entry->type <= 4);
+	if (!should_map || entry->addr > UINT32_MAX)
 	{
 		return;
 	}
@@ -231,7 +237,7 @@ void map_framebuffer(const multiboot_info_t *mbi)
 
 extern "C" void vmm_init(const multiboot_info_t *mbi)
 {
-	__builtin_memset(&vmm, 0, sizeof(VMM_I386));
+	vmm = VMM_I386();
 
 	map_kernel_region();
 	map_multiboot_memory(mbi);
@@ -243,13 +249,28 @@ extern "C" void vmm_init(const multiboot_info_t *mbi)
 	debug("VMM initiated and paging enabled!\n");
 }
 
+uintptr_t VMM_I386::allocate_page()
+{
+	PMM &pmm = getPMM();
+	uintptr_t frame = pmm.allocate_frame();
+	if (frame == 0)
+	{
+		return 0;
+	}
+	map(frame, frame, 0x3);
+	return frame;
+}
+VMM_I386 &getVMM()
+{
+	return vmm;
+}
 VMM_I386 *VMM_I386::create_user_vmm()
 {
 	PMM &pmm = getPMM();
 
 	uintptr_t frame = pmm.allocate_frame();
 	VMM_I386 *uservmm = reinterpret_cast<VMM_I386 *>(frame);
-	__builtin_memset(uservmm, 0, sizeof(VMM_I386));
+	new (uservmm) VMM_I386();
 
 	for (uint32_t i = 0; i < 512; i++)
 	{

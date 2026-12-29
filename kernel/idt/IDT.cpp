@@ -1,5 +1,44 @@
+
+/*
+ * BLUMIX Operating System
+ *
+ * File:        IDT.cpp
+ * Description: Implements the Interrupt Descriptor Table (IDT)
+ *              and interrupt gate descriptor management.
+ *
+ *              Provides IDT initialization, exception handler
+ *              registration and CPU exception handling, including
+ *              diagnostic information for processor faults.
+ *
+ * Copyright (C) 2026 BLUMIX-OS Contributors
+ *
+ * Authors:
+ *   LuisOtavio13
+ *
+ * Maintainers:
+ *   LuisOtavio13
+ *   BrunoRNS
+ *
+ * Version:     0.0.2
+ * License:     GNU General Public License v3.0 or later
+ *
+ * This file is part of BLUMIX.
+ *
+ * BLUMIX is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version.
+ *
+ * BLUMIX is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with BLUMIX. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 #include <kernel/idt/IDT.hpp>
-#include <vga/vga.h>
+#include <drivers/vga/vga.h>
 #include <kernel/idt/idt.h>
 #include <utils/debug/debug.h>
 
