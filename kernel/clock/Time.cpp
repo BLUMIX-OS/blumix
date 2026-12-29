@@ -14,6 +14,7 @@
  *
  * Maintainers:
  *   LuisOtavio13
+ *   BrunoRNS
  *
  * Version:     0.0.2
  * License:     GNU General Public License v3.0 or later
