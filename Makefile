@@ -6,7 +6,7 @@ LD  = mold
 WARNFLAGS = -Wall -Wextra -Wshadow -Wundef -Wcast-align -Wpointer-arith \
             -Wwrite-strings -Wredundant-decls -Wmissing-declarations
 
-INCLUDE = -I ./include -I ./arch/include -I ./drivers/include
+INCLUDE = -I ./include
 CFLAGS   = -m32 -ffreestanding -fno-stack-protector -fno-pic -fno-pie \
            -mgeneral-regs-only -O2 $(WARNFLAGS)  $(INCLUDE)
 CXXFLAGS = $(CFLAGS) -fno-exceptions -fno-rtti -fno-use-cxa-atexit \

@@ -1,6 +1,41 @@
+
+/*
+ * BLUMIX Operating System
+ *
+ * File:        CPU.cpp
+ * Description: Implements multiprocessor initialization (SMP),
+ *              including Application Processor (AP) startup,
+ *              Local APIC initialization and trampoline setup.
+ *
+ * Copyright (C) 2026 BLUMIX-OS Contributors
+ *
+ * Authors:
+ *   LuisOtavio13
+ *
+ * Maintainers:
+ *   LuisOtavio13
+ *
+ * Version:     0.0.2
+ * License:     GNU General Public License v3.0 or later
+ *
+ * This file is part of BLUMIX.
+ *
+ * BLUMIX is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version.
+ *
+ * BLUMIX is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with BLUMIX. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 #include <kernel/CPU/ACPI.h>
 #include <memory.h>
-#include <i386/memory/VMM.h>
+#include <arch/i386/memory/VMM.h>
 #include <utils/structs/List.hpp>
 #include <stddef.h>
 #include <stdint.h>

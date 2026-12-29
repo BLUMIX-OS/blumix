@@ -1,3 +1,34 @@
+/*
+ * BLUMIX Operating System
+ *
+ * File:        boot.h
+ * Description: Defines Multiboot boot information structures.
+ *
+ * Copyright (C) 2026 BLUMIX-OS Contributors
+ *
+ * Authors:
+ *   LuisOtavio13
+ *
+ * Maintainers:
+ *   LuisOtavio13
+ *
+ * Version:     0.0.2
+ * License:     GNU General Public License v3.0 or later
+ *
+ * This file is part of BLUMIX.
+ *
+ * BLUMIX is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version.
+ *
+ * BLUMIX is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with BLUMIX. If not, see <https://www.gnu.org/licenses/>.
+ */
 #ifndef KERNEL_BOOT_H
 #define KERNEL_BOOT_H
 
@@ -7,7 +38,15 @@
 extern "C"
 {
 #endif
-
+	/*
+	 * Stores boot information provided by the Multiboot-compliant
+	 * bootloader to the kernel.
+	 *
+	 * Includes memory information, boot device, command-line data,
+	 * memory map location, module information and framebuffer details.
+	 *
+	 * All fields follow the Multiboot structure layout.
+	 */
 	typedef struct
 	{
 		uint32_t flags;
@@ -41,6 +80,15 @@ extern "C"
 		uint8_t color_info[6];
 	} __attribute__((packed)) multiboot_info_t;
 
+	/*
+	 * Represents an entry in the Multiboot memory map.
+	 *
+	 * Describes a physical memory region through its base address,
+	 * length and type. The type identifies whether the region is
+	 * available RAM or reserved memory.
+	 *
+	 * The size field specifies the size of the remaining entry data.
+	 */
 	typedef struct
 	{
 		uint32_t size;

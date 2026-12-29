@@ -1,3 +1,37 @@
+/*
+ * BLUMIX Operating System
+ *
+ * File:        ACPI.h
+ * Description: Defines ACPI structures, tables and interfaces
+ *              for hardware discovery, processor enumeration,
+ *              power management timer access and CPU calibration.
+ *
+ * Copyright (C) 2026 BLUMIX-OS Contributors
+ *
+ * Authors:
+ *   LuisOtavio13
+ *
+ * Maintainers:
+ *   LuisOtavio13
+ *
+ * Version:     0.0.2
+ * License:     GNU General Public License v3.0 or later
+ *
+ * This file is part of BLUMIX.
+ *
+ * BLUMIX is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published
+ * by the Free Software Foundation, either version 3 of the License,
+ * or (at your option) any later version.
+ *
+ * BLUMIX is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty
+ * of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with BLUMIX. If not, see <https://www.gnu.org/licenses/>.
+ */
+
 #ifndef ACPI__H
 #define ACPI__H
 
@@ -10,6 +44,11 @@
 namespace ACPI
 {
 
+/*
+ * Standard ACPI System Description Table header.
+ * Contains identification, size, revision and checksum
+ * information shared by ACPI system description tables.
+ */
 struct SDT_header
 {
 	char signature[4];
@@ -23,6 +62,11 @@ struct SDT_header
 	uint32_t creatorRevision;
 } __attribute__((packed));
 
+/*
+ * Root System Description Pointer (RSDP).
+ * Provides the information required to locate the RSDT
+ * and discover other ACPI system description tables.
+ */
 struct RSDP_t
 {
 	char signature[8];
@@ -32,30 +76,55 @@ struct RSDP_t
 	uint32_t rsdtAdress;
 } __attribute__((packed));
 
+/*
+ * Root System Description Table (RSDT).
+ * Contains references to other ACPI tables using
+ * 32-bit physical addresses.
+ */
 struct RSDT
 {
 	SDT_header header;
 	uint32_t entries[];
 } __attribute__((packed));
 
+/*
+ * Multiple APIC Description Table (MADT).
+ * Describes the local APIC address and processor/APIC
+ * configuration entries available in the system.
+ */
 struct MADT : public SDT_header
 {
 	uint32_t localApicAddr;
 	uint32_t flags;
 } __attribute__((packed));
 
+/*
+ * Common header for MADT entries.
+ * Identifies the entry type and its total length.
+ */
 struct MADT_EntryHeader
 {
 	uint8_t type;
 	uint8_t length;
 } __attribute__((packed));
 
+/*
+ * Processor Local APIC entry in the MADT.
+ * Identifies a processor and its associated APIC ID,
+ * together with flags describing its enabled state.
+ */
 struct ProcessorLocal : public MADT_EntryHeader
 {
 	uint8_t acpi_processor_id;
 	uint8_t apic_id;
 	uint32_t flags;
 } __attribute__((packed));
+
+/*
+ * Extended System Description Pointer (XSDP).
+ * ACPI 2.0+ structure containing the 64-bit address
+ * of the XSDT and an extended checksum.
+ */
 struct XSDP_t
 {
 	char signature[8];
@@ -70,6 +139,11 @@ struct XSDP_t
 	uint8_t reserved[3];
 } __attribute__((packed));
 
+/*
+ * ACPI Generic Address Structure (GAS).
+ * Describes the address space, access width, offset
+ * and address of a hardware register.
+ */
 struct GenericAddressStructure
 {
 	uint8_t AddressSpace;
@@ -79,9 +153,14 @@ struct GenericAddressStructure
 	uint64_t Address;
 } __attribute__((packed));
 
+/*
+ * Fixed ACPI Description Table (FADT).
+ * Provides fixed hardware configuration information,
+ * including power management registers, timer blocks,
+ * firmware references and ACPI feature flags.
+ */
 struct FADT : public SDT_header
 {
-
 	uint32_t FirmwareCtrl;
 	uint32_t Dsdt;
 
@@ -146,28 +225,129 @@ struct FADT : public SDT_header
 	GenericAddressStructure X_GPE1Block;
 } __attribute__((packed));
 
+/*
+ * Extended System Description Table (XSDT).
+ * Contains references to ACPI tables using 64-bit
+ * physical addresses, extending the RSDT mechanism.
+ */
 struct XSDT
 {
 	SDT_header header;
 	uint64_t entries[];
 } __attribute__((packed));
 
+/*
+ * Frequency of the ACPI Power Management Timer,
+ * expressed in Hz.
+ */
 constexpr uint32_t ACPI_PM_TIMER_FREQ = 3579545;
 
+/*
+ * Validates an ACPI table checksum.
+ *
+ * Parameters:
+ *   data   - Pointer to the table data.
+ *   length - Number of bytes included in the checksum.
+ *
+ * Returns:
+ *   true if the checksum is valid; otherwise false.
+ */
 bool verify_checksum(const void *data, uint32_t length);
+
+/*
+ * Searches the available ACPI tables for a table
+ * matching the specified four-character signature.
+ *
+ * Parameters:
+ *   signature - ACPI table signature to search for.
+ *
+ * Returns:
+ *   Pointer to the matching table header.
+ */
 SDT_header *findTable(const char *signature);
+
+/*
+ * Retrieves the CPUs described by the system ACPI
+ * processor configuration.
+ *
+ * Returns:
+ *   List containing the discovered CPU objects.
+ */
 List<CPU> getAllCpu();
+
+/*
+ * Reads the current ACPI Power Management Timer counter.
+ *
+ * Returns:
+ *   Raw PM Timer counter value.
+ */
 uint32_t readPMTimer();
+
+/*
+ * Suspends execution for the specified number
+ * of milliseconds.
+ *
+ * Parameters:
+ *   ms - Delay duration in milliseconds.
+ */
 void sleep_ms(uint32_t ms);
+
+/*
+ * Suspends execution for the specified number
+ * of microseconds.
+ *
+ * Parameters:
+ *   us - Delay duration in microseconds.
+ */
 void sleep_us(uint32_t us);
+
+/*
+ * Calibrates the CPU Time Stamp Counter (TSC)
+ * using the ACPI Power Management Timer as reference.
+ *
+ * Returns:
+ *   Calibrated TSC frequency in kHz.
+ */
 uint32_t calibrateTSCKhz();
+
+/*
+ * Retrieves the physical address of the Local APIC
+ * obtained from the ACPI configuration.
+ *
+ * Returns:
+ *   Local APIC physical address.
+ */
 uint64_t getLocalApicAddress();
+
+/*
+ * Checks whether the ACPI PM Timer uses a 32-bit
+ * counter instead of the standard 24-bit counter.
+ *
+ * Returns:
+ *   true if the timer is 32-bit; otherwise false.
+ */
 bool isPMTimer32Bit();
+
 }; // namespace ACPI
+
 extern "C"
 {
 #endif // __cplusplus
+
+	/*
+	 * Initializes the ACPI subsystem.
+	 * Discovers and processes the ACPI tables required
+	 * for hardware and processor configuration.
+	 */
 	void initACPI();
+
+	/*
+	 * Returns the number of CPUs detected by the
+	 * ACPI subsystem.
+	 *
+	 * Returns:
+	 *   Number of discovered CPUs.
+	 */
 	int qttCpu();
 
 #ifdef __cplusplus
